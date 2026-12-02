@@ -41,7 +41,8 @@ export function LearnPage() {
             />
           ))}
           <p className="mt-4 pb-8 text-center text-sm text-ink-3">
-            Next up: preflop opening ranges and short-stack push/fold.
+            That’s the whole course: {UNITS.length} units, {ALL_SKILLS.length} skills. Practice
+            keeps them sharp.
           </p>
         </div>
       </div>

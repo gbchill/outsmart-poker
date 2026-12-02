@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button } from '../../components/Button.tsx'
 import { ChipGlyph } from '../../components/Chips.tsx'
 import { ComboMatrix } from '../../components/ComboMatrix.tsx'
+import { GridCard } from '../../components/GridCard.tsx'
 import { FeedbackBar } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
 import { SegmentedProgress } from '../../components/Progress.tsx'
@@ -143,6 +144,7 @@ export function SessionPlayer({
                 steps={exercise.solution}
                 answer={exercise.answerLabel}
                 combos={exercise.combos}
+                grid={exercise.solutionGrid}
               />
             ) : null}
           </div>
@@ -188,7 +190,7 @@ export function SessionPlayer({
 }
 
 function ConceptView({ eyebrow, card }: { eyebrow: string; card: ConceptCard }) {
-  const { title, body, formula, table, highlight, combos } = card
+  const { title, body, formula, table, highlight, combos, grid } = card
   return (
     <article className="flex flex-col gap-5">
       <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand-text">
@@ -211,10 +213,12 @@ function ConceptView({ eyebrow, card }: { eyebrow: string; card: ConceptCard }) 
           pot={table.pot}
           villainBet={table.villainBet}
           heroBet={table.heroBet}
+          unit={table.unit}
           highlight={highlight}
         />
       ) : null}
       {combos ? <ComboMatrix {...combos} /> : null}
+      {grid ? <GridCard grid={grid} /> : null}
       {formula ? (
         <p className="num whitespace-pre-wrap rounded-lg border border-line bg-surface px-4 py-3 text-[15px] text-ink">
           {formula}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ALL_SKILLS } from '../../curriculum/units.ts'
 import { completeLesson, initialProgress } from '../../state/progress-logic.ts'
 import { weeksEnding } from '../../lib/calendar.ts'
 import { niceMax } from '../../lib/chart.ts'
@@ -40,7 +41,7 @@ describe('profile stats', () => {
     expect(t.accuracy).toBe(0.5)
     expect(t.mastered).toBe(1)
     expect(t.started).toBe(2)
-    expect(t.skills).toBe(25)
+    expect(t.skills).toBe(ALL_SKILLS.length)
     expect(t.activeDays).toBe(1)
   })
 

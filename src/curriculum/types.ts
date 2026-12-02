@@ -1,4 +1,5 @@
 import type { Card, Rank } from '../engine/cards.ts'
+import type { HandClass } from '../engine/combos.ts'
 import type { Rng } from '../engine/rng.ts'
 
 /** What the felt table shows for an exercise. */
@@ -13,6 +14,19 @@ export interface TableSpec {
   /** Hero's own bet (bluffs, semi-bluffs, bet-sizing spots). */
   heroBet?: number
   villainLabel?: string
+  /** Amounts in dollars (default) or big blinds. */
+  unit?: '$' | 'bb'
+  /** Hero's seat at a 6-max table, shown as a strip above the felt. */
+  seat?: 'UTG' | 'HJ' | 'CO' | 'BTN' | 'SB' | 'BB'
+}
+
+/** A 13×13 range grid: how often each hand is played (0–1), with one hand outlined. */
+export interface GridVisual {
+  /** Frequency per class; classes left out are 0. */
+  cells: Partial<Record<HandClass, number>>
+  mark?: HandClass
+  /** Line under the grid, e.g. "Button: 45.1% of hands". */
+  caption?: string
 }
 
 /**
@@ -54,6 +68,10 @@ interface ExerciseBase {
   highlight?: Card[]
   /** A combo grid shown with the worked solution. */
   combos?: ComboVisual
+  /** A range grid shown with the question (in place of the felt table). */
+  grid?: GridVisual
+  /** A range grid shown with the worked solution. */
+  solutionGrid?: GridVisual
 }
 
 export interface ChoiceExercise extends ExerciseBase {
@@ -97,6 +115,7 @@ export interface ConceptCard {
   table?: TableSpec
   highlight?: Card[]
   combos?: ComboVisual
+  grid?: GridVisual
   formula?: string
 }
 

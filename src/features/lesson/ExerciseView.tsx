@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../../engine/cards.ts'
 import { CardPicker } from '../../components/CardPicker.tsx'
 import { ComboMatrix } from '../../components/ComboMatrix.tsx'
+import { GridCard } from '../../components/GridCard.tsx'
+import { SeatStrip } from '../../components/SeatStrip.tsx'
 import { Choice, type ChoiceState } from '../../components/Choice.tsx'
 import type { FeedbackStatus } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
@@ -12,6 +14,7 @@ import { allowedKeys } from '../../curriculum/answers.ts'
 import type {
   ComboVisual,
   Exercise,
+  GridVisual,
   NumericExercise,
   SolutionStep,
 } from '../../curriculum/types.ts'
@@ -64,6 +67,7 @@ export function ExerciseView({
         </h1>
       </div>
 
+      {table?.seat ? <SeatStrip seat={table.seat} /> : null}
       {table ? (
         <FeltTable
           hero={table.hero}
@@ -74,11 +78,14 @@ export function ExerciseView({
           villainBet={table.villainBet}
           heroBet={table.heroBet}
           villainLabel={table.villainLabel}
+          unit={table.unit}
           highlight={highlight}
           dealKey={exercise.id}
           compact={exercise.kind === 'pick-cards'}
         />
       ) : null}
+
+      {exercise.grid ? <GridCard grid={exercise.grid} /> : null}
 
       {exercise.kind === 'choice' ? (
         <ChoiceInput
@@ -268,10 +275,12 @@ export function SolutionPanel({
   steps,
   answer,
   combos,
+  grid,
 }: {
   steps: SolutionStep[]
   answer: string
   combos?: ComboVisual
+  grid?: GridVisual
 }) {
   const reduce = useReducedMotion()
   return (
@@ -288,6 +297,7 @@ export function SolutionPanel({
         <span className="num text-sm font-semibold text-brand-text">{answer}</span>
       </div>
       {combos ? <ComboMatrix {...combos} className="mb-5" /> : null}
+      {grid ? <GridCard grid={grid} className="mb-5" /> : null}
       <ol className="flex flex-col gap-4">
         {steps.map((step, i) => (
           <li key={i} className="flex gap-3">

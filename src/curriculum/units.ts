@@ -7,12 +7,16 @@ import {
   valueBluffCombosGen,
 } from './generators/combinatorics.ts'
 import { callFoldDraw, callFoldEquity } from './generators/decisions.ts'
+import { RFI, RFI_PERCENT } from './data/rfi-ranges.ts'
 import { bluffEvGen, evCallGen, impliedOddsGen, semiBluffGen } from './generators/ev.ts'
+import { readingTheGrid, rfiBySeat } from './generators/preflop.ts'
+import { bbCallGen, chartGrid, sbPushGen, whyPushFold } from './generators/pushfold.ts'
 import { countingCards, handRankings, percentages } from './generators/foundations.ts'
 import { exactOdds, oddsConversion, ruleOf2And4Gen } from './generators/odds.ts'
 import { comboDraws, countOuts, dirtyOuts } from './generators/outs.ts'
 import { betSizeShortcuts, potOddsRatioGen, requiredEquityGen } from './generators/potOdds.ts'
 import type { Skill, Unit } from './types.ts'
+import { pct } from './text.ts'
 
 const c = parseCards
 
@@ -542,6 +546,127 @@ export const UNITS: Unit[] = [
             ],
             table: { pot: 100, heroBet: 100, villain: 'hidden', slots: 0 },
             formula: '$100 ÷ ($100 + 2 × $100) = 33.3%     value : bluff = 2 : 1',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'preflop-opens',
+    title: 'Preflop opens',
+    description: 'Which hands to open from each seat at a 6-max table.',
+    skills: [
+      {
+        id: 'reading-the-grid',
+        title: 'Reading the grid',
+        summary: 'Where every starting hand lives on the 13×13 chart.',
+        generate: readingTheGrid,
+        concept: [
+          {
+            title: 'Thirteen by thirteen',
+            body: [
+              'Every starting hand fits on one grid. Pairs run down the diagonal. Suited hands sit above it and offsuit hands below, with the higher card first.',
+              'The outlined square is AKs: row A, column K, above the diagonal. Its mirror below the diagonal is AKo.',
+            ],
+            grid: {
+              cells: Object.fromEntries(
+                ['AA', 'KK', 'QQ', 'JJ', 'TT', '99', '88', '77', '66', '55', '44', '33', '22'].map(
+                  (cls) => [cls, 1],
+                ),
+              ),
+              mark: 'AKs',
+              caption: 'Pairs shaded, AKs outlined',
+            },
+            formula: '13 pairs + 78 suited + 78 offsuit = 169 hands',
+          },
+        ],
+      },
+      {
+        id: 'rfi-by-seat',
+        title: 'Opening by seat',
+        summary: 'Raise or fold when everyone before you has folded.',
+        generate: rfiBySeat,
+        concept: [
+          {
+            title: 'The later, the wider',
+            body: [
+              'When it’s folded to you, the players left to act are the ones who can wake up with a big hand. Under the gun five players are behind you; on the button only the blinds.',
+              'So each seat opens everything the seat before it opens, plus more. This is the cutoff:',
+            ],
+            grid: {
+              cells: Object.fromEntries([...RFI.CO].map((cls) => [cls, 1])),
+              caption: `Cutoff: opens ${pct(RFI_PERCENT.CO)} of hands`,
+            },
+            formula: `UTG ${pct(RFI_PERCENT.UTG)} → HJ ${pct(RFI_PERCENT.HJ)} → CO ${pct(RFI_PERCENT.CO)} → BTN ${pct(RFI_PERCENT.BTN)}`,
+          },
+          {
+            title: 'A baseline, not gospel',
+            body: [
+              'These ranges are a simplified starting point for 100bb 6-max games, written for Outsmart. Solver strategies mix some hands, and good players adjust to who’s behind them.',
+              'Learn the shape first: pairs and suited aces almost everywhere, offsuit hands only from late seats.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'push-fold',
+    title: 'Push or fold',
+    description: 'Short-stacked heads-up: shove, call or fold by the numbers.',
+    skills: [
+      {
+        id: 'push-fold-why',
+        title: 'Why short stacks shove',
+        summary: 'Below about 15bb, all-in or fold is nearly perfect.',
+        generate: whyPushFold,
+        concept: [
+          {
+            title: 'No room to play',
+            body: [
+              'With 10bb, a raise to 2.5bb puts a quarter of your stack in. If you’re re-raised all-in you’ll usually have the price to call, so the raise has already committed you.',
+              'Shoving instead puts the decision on your opponent, and they can only stop you by calling off their whole stack.',
+            ],
+            table: {
+              villain: 'hidden',
+              villainLabel: 'SB · all-in',
+              villainBet: 10,
+              heroBet: 1,
+              unit: 'bb',
+              slots: 0,
+            },
+            formula: 'Call 9bb for a 20bb pot: 9 ÷ 20 = 45% needed',
+          },
+        ],
+      },
+      {
+        id: 'sb-push',
+        title: 'Small blind shoves',
+        summary: 'The Nash shoving range from 1 to 25 big blinds.',
+        generate: sbPushGen,
+        concept: [
+          {
+            title: 'Solved, not guessed',
+            body: [
+              'Heads-up push/fold is small enough to solve exactly. Outsmart computes the Nash equilibrium for every stack from 1bb to 25bb: a strategy that can’t be exploited, even by someone who knows it.',
+              'At 10bb the small blind shoves more than half of all hands.',
+            ],
+            grid: chartGrid('push', 10),
+          },
+        ],
+      },
+      {
+        id: 'bb-call',
+        title: 'Big blind calls',
+        summary: 'Which hands call a Nash shove.',
+        generate: bbCallGen,
+        concept: [
+          {
+            title: 'Calling is tighter than shoving',
+            body: [
+              'The shover wins when you fold and sometimes when called. You only win by calling with a better hand, so the big blind calls a much tighter range than the small blind shoves.',
+            ],
+            grid: chartGrid('call', 10),
           },
         ],
       },

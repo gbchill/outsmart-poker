@@ -3,6 +3,11 @@ import type { ReactNode } from 'react'
 import type { Card } from '../engine/cards.ts'
 import { cn } from '../lib/cn.ts'
 import { formatMoney } from '../lib/format.ts'
+
+/** Chip amounts in dollars (cash spots) or big blinds (tournament spots). */
+export type ChipUnit = '$' | 'bb'
+const amountText = (n: number, unit: ChipUnit) =>
+  unit === 'bb' ? `${Number.isInteger(n) ? n : n.toFixed(1)}bb` : formatMoney(n)
 import { ChipStack } from './Chips.tsx'
 import { CardBack, CardSlot, PlayingCard, type CardSize, type CardState } from './PlayingCard.tsx'
 
@@ -20,6 +25,8 @@ export interface FeltTableProps {
   heroBet?: number
   villainLabel?: string
   heroLabel?: string
+  /** How amounts read: dollars by default, or big blinds. */
+  unit?: ChipUnit
   /** Cards to light up (e.g. outs in a worked solution). */
   highlight?: readonly Card[]
   /** Cards to fade (e.g. the ones that don't play). */
@@ -38,12 +45,12 @@ function stateFor(card: Card, highlight?: readonly Card[], dim?: readonly Card[]
   return 'default'
 }
 
-function BetChip({ amount, label }: { amount: number; label: string }) {
+function BetChip({ amount, label, unit }: { amount: number; label: string; unit: ChipUnit }) {
   return (
-    <div className="flex items-center gap-1.5" aria-label={`${label} ${formatMoney(amount)}`}>
+    <div className="flex items-center gap-1.5" aria-label={`${label} ${amountText(amount, unit)}`}>
       <ChipStack count={amount >= 100 ? 3 : 2} size={16} />
       <span className="num rounded-full bg-black/35 px-2 py-0.5 text-[12px] font-medium text-felt-ink">
-        {formatMoney(amount)}
+        {amountText(amount, unit)}
       </span>
     </div>
   )
@@ -63,6 +70,7 @@ export function FeltTable({
   heroBet,
   villainLabel = 'Villain',
   heroLabel = 'You',
+  unit = '$',
   highlight,
   dim,
   children,
@@ -111,8 +119,8 @@ export function FeltTable({
                 ))
               )}
             </div>
-            <div className="flex min-w-24 justify-end">
-              {villainBet ? <BetChip amount={villainBet} label="Villain bets" /> : null}
+            <div className="flex min-w-14 justify-end sm:min-w-24">
+              {villainBet ? <BetChip amount={villainBet} label="Villain bets" unit={unit} /> : null}
             </div>
           </div>
         ) : null}
@@ -123,7 +131,7 @@ export function FeltTable({
             <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-felt-ink-2">
               Pot
             </span>
-            <span className="num text-[15px] font-semibold">{formatMoney(pot)}</span>
+            <span className="num text-[15px] font-semibold">{amountText(pot, unit)}</span>
           </div>
         ) : null}
 
@@ -161,8 +169,8 @@ export function FeltTable({
                 </motion.div>
               ))}
             </div>
-            <div className="flex min-w-24 justify-end">
-              {heroBet ? <BetChip amount={heroBet} label="You bet" /> : null}
+            <div className="flex min-w-14 justify-end sm:min-w-24">
+              {heroBet ? <BetChip amount={heroBet} label="You bet" unit={unit} /> : null}
             </div>
           </div>
         ) : null}
@@ -173,7 +181,7 @@ export function FeltTable({
 
 function SeatLabel({ text, you }: { text: string; you?: boolean }) {
   return (
-    <div className="min-w-24">
+    <div className="min-w-14 sm:min-w-24">
       <span
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold',
