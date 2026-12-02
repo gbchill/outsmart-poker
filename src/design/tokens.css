@@ -76,6 +76,12 @@
   --c-seq-ink-4: #04120b;
   --c-seq-ink-5: #04120b;
 
+  /* Locked lesson chip: UI state rather than a physical chip, so it follows the theme. */
+  --c-chip-locked-face: #2a303a;
+  --c-chip-locked-side: #171b21;
+  --c-chip-locked-inner: #1f242c;
+  --c-chip-locked-insert: #3d4552;
+
   /* XP bars (rewards are gold). Validated on #12151a: L 0.48–0.70 band, ≥3:1 contrast. */
   --c-xp-bar: #d28e05;
   --c-xp-bar-hover: #e3a227;
@@ -141,6 +147,11 @@
   --c-seq-ink-3: #000000;
   --c-seq-ink-4: #ffffff;
   --c-seq-ink-5: #ffffff;
+
+  --c-chip-locked-face: #dfe3e9;
+  --c-chip-locked-side: #b9c0ca;
+  --c-chip-locked-inner: #d0d5dc;
+  --c-chip-locked-insert: #f1f3f6;
 
   /* XP bars, light step: ≥3:1 on #ffffff and #f6f7f9 (the brighter gold is only 2.4:1). */
   --c-xp-bar: #b07a0c;

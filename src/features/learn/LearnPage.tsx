@@ -167,8 +167,10 @@ function SkillNode({
   const index = ALL_SKILLS.findIndex((s) => s.id === skill.id)
   const previous = index > 0 ? ALL_SKILLS[index - 1] : undefined
 
-  // Labels sit beside the chip, on the side with more room.
+  // Labels sit beside the chip, on the side with more room, and only as wide
+  // as that side allows, so a centred node's label never runs off a phone.
   const labelLeft = x > TRAIL_WIDTH / 2
+  const labelWidth = Math.min(168, (labelLeft ? x : TRAIL_WIDTH - x) - 52 + 8)
   return (
     <div className="absolute" style={{ left: x - 36, top: y - 40 }}>
       {status === 'current' ? (
@@ -234,10 +236,8 @@ function SkillNode({
         </Popover.Portal>
       </Popover.Root>
       <div
-        className={cn(
-          'absolute top-[22px] w-[168px]',
-          labelLeft ? 'right-[88px] text-right' : 'left-[88px]',
-        )}
+        className={cn('absolute top-[22px]', labelLeft ? 'right-[88px] text-right' : 'left-[88px]')}
+        style={{ width: labelWidth }}
       >
         <p
           className={cn(

@@ -11,7 +11,9 @@ export type InstallState =
   | 'available'
   /** iPhone and iPad Safari: installing is "Share → Add to Home Screen". */
   | 'ios'
-  /** Already running as an installed app. */
+  /** Running as the installed app right now. */
+  | 'standalone'
+  /** Just installed from this browser tab; the app opens from the home screen or dock. */
   | 'installed'
   /** Firefox desktop and others: no install, but offline still works. */
   | 'unsupported'
@@ -28,7 +30,7 @@ function initialState(): InstallState {
   const standalone =
     window.matchMedia('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
-  if (standalone) return 'installed'
+  if (standalone) return 'standalone'
   const ios =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)

@@ -184,14 +184,16 @@ function InstallCard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div>
           <h2 className="text-[15px] font-semibold">
-            {state === 'installed' ? 'Installed' : 'Install Outsmart'}
+            {state === 'standalone' || state === 'installed' ? 'Installed' : 'Install Outsmart'}
           </h2>
           <p className="mt-1 text-[14px] leading-relaxed text-ink-2">
-            {state === 'installed'
+            {state === 'standalone'
               ? 'You’re using the app. It opens full screen and works without a connection.'
-              : state === 'ios'
-                ? 'Add it to your home screen: tap Share in Safari, then Add to Home Screen.'
-                : 'Add it to your home screen or dock. It opens like any other app.'}
+              : state === 'installed'
+                ? 'Open Outsmart from your home screen or dock. Your progress comes with it.'
+                : state === 'ios'
+                  ? 'Add it to your home screen: tap Share in Safari, then Add to Home Screen.'
+                  : 'Add it to your home screen or dock. It opens like any other app.'}
           </p>
         </div>
         {state === 'available' ? (
@@ -212,7 +214,7 @@ function InstallCard() {
           <CircleCheck size={22} className="shrink-0 text-brand-text" aria-hidden />
         )}
       </div>
-      {state !== 'installed' ? (
+      {state !== 'installed' && state !== 'standalone' ? (
         <ul className="mt-4 flex flex-wrap gap-2" aria-label="What you get">
           {BENEFITS.map((b) => (
             <li

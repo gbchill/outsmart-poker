@@ -13,6 +13,14 @@ const CHIP = {
 } as const
 export type ChipColor = keyof typeof CHIP
 
+/** The locked node is UI state, not a chip on the table, so it takes theme tokens. */
+const LOCKED = {
+  face: 'var(--c-chip-locked-face)',
+  side: 'var(--c-chip-locked-side)',
+  inner: 'var(--c-chip-locked-inner)',
+  insert: 'var(--c-chip-locked-insert)',
+}
+
 /**
  * A chip seen from slightly above: a face with eight edge inserts and an
  * inner inlay, sitting on a darker "side" that gives it thickness.
@@ -193,8 +201,7 @@ export function MasteryChips({
 
 export type NodeState = 'locked' | 'available' | 'current' | 'completed' | 'mastered'
 
-const NODE_COLOR: Record<NodeState, ChipColor> = {
-  locked: 'ink',
+const NODE_COLOR: Record<Exclude<NodeState, 'locked'>, ChipColor> = {
   available: 'green',
   current: 'green',
   completed: 'green',
@@ -221,11 +228,11 @@ export function ChipNode({
   selected?: boolean
   ref?: Ref<HTMLButtonElement>
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  const c = CHIP[NODE_COLOR[state]]
+  const c = state === 'locked' ? LOCKED : CHIP[NODE_COLOR[state]]
   const thickness = Math.round(size * 0.09)
   const icon =
     state === 'locked' ? (
-      <Lock size={size * 0.28} strokeWidth={2.25} className="text-[#7a8390]" />
+      <Lock size={size * 0.28} strokeWidth={2.25} className="text-ink-3" />
     ) : state === 'mastered' ? (
       <Check size={size * 0.32} strokeWidth={3} color={c.insert} />
     ) : state === 'completed' ? (
@@ -272,31 +279,31 @@ export function ChipNode({
         className="absolute left-0"
         style={{ top: thickness }}
       >
-        <circle cx="32" cy="32" r="31" fill={c.side} />
+        <circle cx="32" cy="32" r="31" style={{ fill: c.side }} />
       </svg>
       <span
         className="absolute left-0 top-0 block transition-transform duration-100 ease-out group-active:translate-y-[var(--press)]"
         style={{ ['--press' as string]: `${thickness - 1}px`, width: size, height: size }}
       >
         <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden>
-          <circle cx="32" cy="32" r="31" fill={c.face} />
+          <circle cx="32" cy="32" r="31" style={{ fill: c.face }} />
           <circle
             cx="32"
             cy="32"
             r="27"
             fill="none"
-            stroke={c.insert}
+            style={{ stroke: c.insert }}
             strokeWidth="6.5"
             strokeDasharray="8.6 12.6"
             transform="rotate(-11 32 32)"
           />
-          <circle cx="32" cy="32" r="19.5" fill={c.inner} />
+          <circle cx="32" cy="32" r="19.5" style={{ fill: c.inner }} />
           <circle
             cx="32"
             cy="32"
             r="17"
             fill="none"
-            stroke={c.insert}
+            style={{ stroke: c.insert }}
             strokeOpacity=".3"
             strokeWidth="1.2"
             strokeDasharray="2 3"
