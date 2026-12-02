@@ -1,0 +1,133 @@
+/*
+ * Outsmart design tokens ("Felt & Ink").
+ *
+ * Every color has one job and keeps it:
+ *   brand (felt green) . progress, primary actions
+ *   amber ............. "not quite" feedback (gentler than red)
+ *   gold .............. rewards only: XP, streaks, mastery
+ *   red ............... negative EV, folds, destructive actions
+ * Text contrast was measured, not eyeballed (see docs/DESIGN.md).
+ * Chart series and the green ramps were checked with a CVD/contrast validator.
+ */
+
+:root,
+:root[data-theme='dark'] {
+  --c-bg: #0b0d10;
+  --c-surface: #12151a;
+  --c-raised: #1a1e25;
+  --c-hover: #222731;
+  --c-line: #262b33;
+  --c-line-strong: #343b46;
+
+  --c-ink: #e8eaed; /* 16.1:1 on bg */
+  --c-ink-2: #a1a9b5; /* 7.7:1 on surface */
+  --c-ink-3: #7a8390; /* 4.8:1 on surface */
+
+  --c-brand: #34c285;
+  --c-brand-hover: #45d095;
+  --c-brand-ink: #04120b; /* 8.4:1 on brand */
+  --c-brand-soft: #10291f;
+  --c-brand-text: #3dcb8d; /* 8.8:1 on surface */
+
+  --c-amber: #f2b441;
+  --c-amber-ink: #1d1404;
+  --c-amber-soft: #2a2213;
+  --c-amber-text: #f2b441; /* 9.9:1 on surface */
+
+  --c-gold: #edbb4f;
+  --c-gold-soft: #2b2414;
+  --c-gold-text: #edbb4f;
+
+  --c-red: #f26b76;
+  --c-red-soft: #2d171b;
+  --c-red-text: #f26b76; /* 6.2:1 on surface */
+
+  --c-felt: #13503a;
+  --c-felt-deep: #0b3326;
+  --c-felt-rail: #1d6449;
+  --c-felt-ink: #f3f0e6; /* 11:1 on felt */
+  --c-felt-ink-2: #9cc2b0; /* 6.4:1 on felt */
+
+  --c-card: #f7f4ec;
+  --c-card-edge: rgb(0 0 0 / 0.14);
+  --c-suit-s: #14171c;
+  --c-suit-h: #cc2b36;
+  --c-suit-d: #1a62c9;
+  --c-suit-c: #13793b;
+
+  /* Categorical series (dark steps), adjacent-validated on #12151a. */
+  --c-series-1: #338ced;
+  --c-series-2: #e76624;
+  --c-series-3: #00a888;
+  --c-series-4: #d28e05;
+  --c-series-5: #e24d8b;
+  --c-series-6: #0aac23;
+
+  /* Green magnitude ramp, low → high (ordinal-validated on #12151a). */
+  --c-seq-1: #1d5a42;
+  --c-seq-2: #227a55;
+  --c-seq-3: #2a9b69;
+  --c-seq-4: #3dbb80;
+  --c-seq-5: #6fd6a3;
+
+  --c-focus: #7cc4ff;
+  --c-shadow-card: 0 1px 0 rgb(0 0 0 / 0.35), 0 6px 16px -6px rgb(0 0 0 / 0.6);
+  --c-shadow-pop: 0 12px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--c-line);
+
+  --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'] {
+  --c-bg: #f6f7f9;
+  --c-surface: #ffffff;
+  --c-raised: #f1f3f6;
+  --c-hover: #e9ecf1;
+  --c-line: #e3e6eb;
+  --c-line-strong: #cfd4dc;
+
+  --c-ink: #14171c; /* 16.8:1 on bg */
+  --c-ink-2: #566070; /* 6.4:1 on surface */
+  --c-ink-3: #6b7383; /* 4.6:1 on surface */
+
+  --c-brand: #137a4e;
+  --c-brand-hover: #0f6943;
+  --c-brand-ink: #ffffff; /* 5.4:1 on brand */
+  --c-brand-soft: #e6f4ec;
+  --c-brand-text: #137a4e;
+
+  --c-amber: #e7a52c;
+  --c-amber-ink: #1d1404;
+  --c-amber-soft: #fdf3df;
+  --c-amber-text: #946000; /* 5.3:1 on surface */
+
+  --c-gold: #d99a1e;
+  --c-gold-soft: #fbf1db;
+  --c-gold-text: #9a6a00;
+
+  --c-red: #c42f3c;
+  --c-red-soft: #fbe9ea;
+  --c-red-text: #c42f3c;
+
+  --c-felt: #17654a;
+  --c-felt-deep: #0e4833;
+  --c-felt-rail: #23805e;
+
+  /* Categorical series (light steps). Sub-3:1 slots always carry a direct label. */
+  --c-series-1: #257de0;
+  --c-series-2: #f47230;
+  --c-series-3: #00b894;
+  --c-series-4: #f2a600;
+  --c-series-5: #ee7fac;
+  --c-series-6: #008a17;
+
+  /* Green magnitude ramp (ordinal-validated on #ffffff). */
+  --c-seq-1: #79c39e;
+  --c-seq-2: #4ea97f;
+  --c-seq-3: #2d8d63;
+  --c-seq-4: #1b704c;
+  --c-seq-5: #0f5438;
+
+  --c-focus: #1d6fd6;
+  --c-shadow-card: 0 1px 0 rgb(16 24 40 / 0.06), 0 4px 12px -4px rgb(16 24 40 / 0.18);
+  --c-shadow-pop: 0 16px 40px -16px rgb(16 24 40 / 0.3), 0 0 0 1px var(--c-line);
+}

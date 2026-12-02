@@ -1,1 +1,148 @@
 @import 'tailwindcss';
+@import './design/tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Tailwind utilities read the semantic tokens, so `bg-surface`, `text-ink-2`,
+ * `border-line` etc. follow the active theme automatically.
+ */
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-hover: var(--c-hover);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-brand-ink: var(--c-brand-ink);
+  --color-brand-soft: var(--c-brand-soft);
+  --color-brand-text: var(--c-brand-text);
+
+  --color-amber: var(--c-amber);
+  --color-amber-ink: var(--c-amber-ink);
+  --color-amber-soft: var(--c-amber-soft);
+  --color-amber-text: var(--c-amber-text);
+
+  --color-gold: var(--c-gold);
+  --color-gold-soft: var(--c-gold-soft);
+  --color-gold-text: var(--c-gold-text);
+
+  --color-red: var(--c-red);
+  --color-red-soft: var(--c-red-soft);
+  --color-red-text: var(--c-red-text);
+
+  --color-felt: var(--c-felt);
+  --color-felt-deep: var(--c-felt-deep);
+  --color-felt-rail: var(--c-felt-rail);
+  --color-felt-ink: var(--c-felt-ink);
+  --color-felt-ink-2: var(--c-felt-ink-2);
+
+  --color-card: var(--c-card);
+  --color-card-edge: var(--c-card-edge);
+  --color-suit-s: var(--c-suit-s);
+  --color-suit-h: var(--c-suit-h);
+  --color-suit-d: var(--c-suit-d);
+  --color-suit-c: var(--c-suit-c);
+
+  --color-series-1: var(--c-series-1);
+  --color-series-2: var(--c-series-2);
+  --color-series-3: var(--c-series-3);
+  --color-series-4: var(--c-series-4);
+  --color-series-5: var(--c-series-5);
+  --color-series-6: var(--c-series-6);
+
+  --color-seq-1: var(--c-seq-1);
+  --color-seq-2: var(--c-seq-2);
+  --color-seq-3: var(--c-seq-3);
+  --color-seq-4: var(--c-seq-4);
+  --color-seq-5: var(--c-seq-5);
+
+  --color-focus: var(--c-focus);
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-card: var(--c-shadow-card);
+  --shadow-pop: var(--c-shadow-pop);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-feature-settings: 'ss01' on;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--c-brand) 35%, transparent);
+  }
+}
+
+@layer utilities {
+  /* Data figures: tabular mono digits so columns and counters don't jitter. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .felt-texture {
+    background-image:
+      radial-gradient(120% 90% at 50% 0%, var(--c-felt) 0%, var(--c-felt-deep) 100%),
+      var(--felt-noise);
+    background-blend-mode: normal, overlay;
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
