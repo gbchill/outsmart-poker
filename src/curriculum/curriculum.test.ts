@@ -4,6 +4,7 @@ import { Category } from '../engine/evaluator.ts'
 import { drawOuts, trueOuts } from '../engine/outs.ts'
 import { requiredEquity } from '../engine/odds.ts'
 import { allowedKeys, isNumericCorrect, parseAnswer } from './answers.ts'
+import { aMoney, withMoneyArticle } from './text.ts'
 import { DRAWS, buildDraw, type DrawType } from './draws.ts'
 import {
   LESSON_LENGTH,
@@ -210,5 +211,26 @@ describe('lessons', () => {
   it('has unique skill ids across units', () => {
     const ids = UNITS.flatMap((u) => u.skills.map((s) => s.id))
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('money in sentences', () => {
+  it('picks a or an the way the amount is read aloud', () => {
+    expect([50, 80, 8, 11, 18, 100, 800, 1800, 8500, 11000, 18500, 110].map(aMoney)).toEqual([
+      'a $50',
+      'an $80',
+      'an $8',
+      'an $11',
+      'an $18',
+      'a $100',
+      'an $800',
+      'a $1,800',
+      'an $8,500',
+      'an $11,000',
+      'an $18,500',
+      'a $110',
+    ])
+    expect(withMoneyArticle('$83.33')).toBe('an $83.33')
+    expect(withMoneyArticle('$166.67')).toBe('a $166.67')
   })
 })

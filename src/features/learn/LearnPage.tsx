@@ -12,12 +12,14 @@ import { cn } from '../../lib/cn.ts'
 import { useToday } from '../../lib/useToday.ts'
 import { addDays, dueReviews, isActiveDay, xpToday } from '../../state/progress-logic.ts'
 import { useProgress, useStreak } from '../../state/progress.ts'
+import { usePruneUnplayableReviews } from '../practice/review.ts'
 
 const ROW = 132
 const TRAIL_WIDTH = 320
 const OFFSETS = [0, 64, 92, 64, 0, -64, -92, -64]
 
 export function LearnPage() {
+  usePruneUnplayableReviews()
   const onboarded = useProgress((s) => s.onboarded)
   const skills = useProgress((s) => s.skills)
   if (!onboarded) return <Navigate to="/welcome" replace />

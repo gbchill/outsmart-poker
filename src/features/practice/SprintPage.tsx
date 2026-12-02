@@ -35,6 +35,36 @@ interface RunResult {
   correct: number
   xp: number
   bestBefore: number
+  /** False when nothing was answered, so the run wasn't recorded. */
+  counted: boolean
+}
+
+interface Clock {
+  endsAt: number
+  /** When the current question appeared, for the seconds-per-answer figure. */
+  askedAt: number
+  /** Set while the clock is stopped. */
+  pausedAt: number | null
+  hidden: boolean
+  dialog: boolean
+}
+
+/**
+ * Stop the clock while the tab is hidden or the leave dialog is open, and
+ * restart it only when neither is true. The time spent paused moves both
+ * the deadline and the current question's start, so neither counts it.
+ */
+function syncClock(c: Clock) {
+  const paused = c.hidden || c.dialog
+  const now = performance.now()
+  if (paused && c.pausedAt === null) {
+    c.pausedAt = now
+  } else if (!paused && c.pausedAt !== null) {
+    const away = now - c.pausedAt
+    c.endsAt += away
+    c.askedAt += away
+    c.pausedAt = null
+  }
 }
 
 function nextQuestion(rng: Rng, key: number, correctSoFar: number): Question {
@@ -56,8 +86,10 @@ export function SprintPage() {
       const correct = answers.filter((a) => a.correct).length
       const xp = correct * SPRINT_XP_PER_CORRECT
       const bestBefore = useProgress.getState().sprint.best
-      finishSprint({ correct, xp })
-      setResult({ answers, correct, xp, bestBefore })
+      // A run where nothing was answered doesn't count: no run, no XP, no streak day.
+      const counted = answers.length > 0
+      if (counted) finishSprint({ correct, xp })
+      setResult({ answers, correct, xp, bestBefore, counted })
     },
     [finishSprint],
   )
@@ -187,7 +219,13 @@ function SprintRun({
   const [picked, setPicked] = useState<number | null>(null)
   const [remaining, setRemaining] = useState(DURATION)
   const [quitOpen, setQuitOpen] = useState(false)
-  const clock = useRef({ endsAt: 0, pausedLeft: null as number | null, askedAt: 0 })
+  const clock = useRef<Clock>({
+    endsAt: 0,
+    askedAt: 0,
+    pausedAt: null,
+    hidden: false,
+    dialog: false,
+  })
   const pending = useRef<number | null>(null)
   const finished = useRef(false)
   const timeUp = remaining <= 0
@@ -201,7 +239,7 @@ function SprintRun({
     c.askedAt = now
     let frame = 0
     const tick = () => {
-      if (c.pausedLeft === null) {
+      if (c.pausedAt === null) {
         const left = Math.max(0, c.endsAt - performance.now())
         // Tenths are enough for the display; React skips identical values.
         setRemaining(Math.ceil(left / 100) * 100)
@@ -210,16 +248,10 @@ function SprintRun({
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
-    const pause = () => {
-      if (c.pausedLeft === null) c.pausedLeft = Math.max(0, c.endsAt - performance.now())
+    const onVisibility = () => {
+      c.hidden = document.hidden
+      syncClock(c)
     }
-    const resume = () => {
-      if (c.pausedLeft !== null) {
-        c.endsAt = performance.now() + c.pausedLeft
-        c.pausedLeft = null
-      }
-    }
-    const onVisibility = () => (document.hidden ? pause() : resume())
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       cancelAnimationFrame(frame)
@@ -229,13 +261,8 @@ function SprintRun({
   }, [])
 
   useEffect(() => {
-    const c = clock.current
-    if (quitOpen) {
-      if (c.pausedLeft === null) c.pausedLeft = Math.max(0, c.endsAt - performance.now())
-    } else if (c.pausedLeft !== null && !document.hidden) {
-      c.endsAt = performance.now() + c.pausedLeft
-      c.pausedLeft = null
-    }
+    clock.current.dialog = quitOpen
+    syncClock(clock.current)
   }, [quitOpen])
 
   // Time's up: hold the bar for a moment, then hand over the answers.
@@ -416,7 +443,7 @@ function SprintResults({
   onAgain: () => void
   onDone: () => void
 }) {
-  const { answers, correct, xp, bestBefore } = result
+  const { answers, correct, xp, bestBefore, counted } = result
   const shownXp = useCountUp(xp)
   const newBest = correct > bestBefore && correct > 0
   const best = Math.max(bestBefore, correct)
@@ -486,6 +513,11 @@ function SprintResults({
         </section>
       ) : answers.length ? (
         <p className="mt-6 text-center text-sm text-ink-2">No misses. Every answer was right.</p>
+      ) : null}
+      {!counted ? (
+        <p className="mt-6 rounded-lg border border-amber/40 bg-amber-soft px-4 py-3 text-[14px] text-ink">
+          No answers this time, so the run wasn’t counted toward your runs, XP or streak.
+        </p>
       ) : null}
     </ResultsScreen>
   )

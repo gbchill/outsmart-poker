@@ -264,6 +264,13 @@ export function gradeReview(
   return { ...data, review }
 }
 
+/** Drop review items by id (e.g. ones whose skill no longer exists). */
+export function removeReviews(data: ProgressData, ids: readonly string[]): ProgressData {
+  if (ids.length === 0) return data
+  const drop = new Set(ids)
+  return { ...data, review: data.review.filter((r) => !drop.has(r.id)) }
+}
+
 export function dueReviews(data: ProgressData, today: string): ReviewItem[] {
   return data.review.filter((r) => daysBetween(r.due, today) >= 0)
 }
@@ -286,7 +293,14 @@ export function accuracy(skill: SkillProgress | undefined): number | null {
 /* ---------- Stored data: migration and validation ---------- */
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+/** A real calendar date in YYYY-MM-DD form (not just the shape: "2026-13-45" is rejected). */
+const isDate = (v: unknown): v is string =>
+  typeof v === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+  !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) &&
+  new Date(`${v}T00:00:00Z`).toISOString().startsWith(v)
+/** A whole number of at least 0, or the fallback. */
+const count = (v: unknown, fallback = 0) => (isNum(v) && v >= 0 ? Math.floor(v) : fallback)
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -315,9 +329,9 @@ export function migrateProgress(stored: unknown): ProgressData {
           ? [
               {
                 date: d.date,
-                xp: d.xp,
-                lessons: d.lessons,
-                ...(isNum(d.practice) ? { practice: d.practice } : {}),
+                xp: count(d.xp),
+                lessons: count(d.lessons),
+                ...(count(d.practice) > 0 ? { practice: count(d.practice) } : {}),
               },
             ]
           : [],
@@ -330,26 +344,35 @@ export function migrateProgress(stored: unknown): ProgressData {
       if (!isObj(v) || !isNum(v.level)) continue
       skills[id] = {
         level: Math.max(0, Math.min(MAX_LEVEL, Math.round(v.level))),
-        lessonsAtLevel: isNum(v.lessonsAtLevel) ? v.lessonsAtLevel : 0,
-        attempts: isNum(v.attempts) ? v.attempts : 0,
-        correct: isNum(v.correct) ? v.correct : 0,
+        lessonsAtLevel: count(v.lessonsAtLevel),
+        attempts: count(v.attempts),
+        // Never more right answers than answers.
+        correct: Math.min(count(v.correct), count(v.attempts)),
       }
     }
   }
 
   const review: ReviewItem[] = Array.isArray(s.review)
-    ? s.review
-        .filter(isObj)
-        .flatMap((r) =>
-          typeof r.id === 'string' &&
-          typeof r.skillId === 'string' &&
-          isNum(r.seed) &&
-          isNum(r.tier) &&
-          isNum(r.box) &&
-          isDate(r.due)
-            ? [{ id: r.id, skillId: r.skillId, seed: r.seed, tier: r.tier, box: r.box, due: r.due }]
-            : [],
-        )
+    ? s.review.filter(isObj).flatMap((r) =>
+        typeof r.id === 'string' &&
+        typeof r.skillId === 'string' &&
+        isNum(r.seed) &&
+        isNum(r.tier) &&
+        isNum(r.box) &&
+        isDate(r.due)
+          ? [
+              {
+                id: r.id,
+                skillId: r.skillId,
+                seed: count(r.seed),
+                tier: Math.min(4, count(r.tier)),
+                // A box outside 1…5 would index past the review intervals.
+                box: Math.max(1, Math.min(REVIEW_INTERVALS.length, Math.round(r.box))),
+                due: r.due,
+              },
+            ]
+          : [],
+      )
     : []
 
   const sprint =

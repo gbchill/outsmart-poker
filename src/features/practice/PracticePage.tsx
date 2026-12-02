@@ -15,11 +15,12 @@ import {
   type ProgressData,
 } from '../../state/progress-logic.ts'
 import { useProgress } from '../../state/progress.ts'
-import { REVIEW_SESSION } from './review.ts'
+import { REVIEW_SESSION, usePruneUnplayableReviews } from './review.ts'
 
 const pctText = (v: number) => `${Math.round(v * 100)}%`
 
 export function PracticePage() {
+  usePruneUnplayableReviews()
   return (
     <Page
       width="lg"

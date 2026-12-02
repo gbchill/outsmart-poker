@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { exerciseFromId } from '../../curriculum/lesson.ts'
 import type { Exercise } from '../../curriculum/types.ts'
-import { dueReviews, type ProgressData } from '../../state/progress-logic.ts'
+import { findSkill } from '../../curriculum/units.ts'
+import { dueReviews, type ProgressData, type ReviewItem } from '../../state/progress-logic.ts'
+import { useProgress } from '../../state/progress.ts'
 
 /** Questions per review session. */
 export const REVIEW_SESSION = 10
@@ -19,4 +22,31 @@ export function reviewQueue(data: ProgressData, today: string, size = REVIEW_SES
       return ex ? [ex] : []
     })
     .slice(0, size)
+}
+
+/**
+ * Whether a saved mistake can still be rebuilt: its skill exists and its id
+ * has the skill:seed:tier shape. Items from a renamed or removed skill can't.
+ */
+export function isPlayable(item: ReviewItem): boolean {
+  const [skillId, seed, tier] = item.id.split(':')
+  return (
+    skillId === item.skillId &&
+    findSkill(skillId) !== null &&
+    Number.isInteger(Number(seed)) &&
+    Number.isInteger(Number(tier))
+  )
+}
+
+/**
+ * Remove review items that can no longer be played, so every count of due
+ * questions matches what a review session can actually show.
+ */
+export function usePruneUnplayableReviews() {
+  const review = useProgress((s) => s.review)
+  const dropReviews = useProgress((s) => s.dropReviews)
+  useEffect(() => {
+    const stale = review.filter((r) => !isPlayable(r)).map((r) => r.id)
+    if (stale.length) dropReviews(stale)
+  }, [review, dropReviews])
 }

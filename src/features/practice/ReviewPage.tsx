@@ -11,7 +11,7 @@ import { useProgress } from '../../state/progress.ts'
 import { ResultsScreen, WeekStrip } from '../lesson/Results.tsx'
 import { SessionPlayer } from '../lesson/SessionPlayer.tsx'
 import { useSession } from '../lesson/useLesson.ts'
-import { REVIEW_SESSION, reviewQueue } from './review.ts'
+import { REVIEW_SESSION, reviewQueue, usePruneUnplayableReviews } from './review.ts'
 
 export function ReviewPage() {
   // A new navigation (e.g. "Review 4 more") starts a fresh session.
@@ -20,6 +20,7 @@ export function ReviewPage() {
 }
 
 function ReviewSession() {
+  usePruneUnplayableReviews()
   const navigate = useNavigate()
   const finishReview = useProgress((s) => s.finishReview)
   const [exercises] = useState(() => reviewQueue(useProgress.getState(), localDate(new Date())))

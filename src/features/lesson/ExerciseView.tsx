@@ -222,8 +222,10 @@ function NumericInput({
   const onKey = (key: PadKey) => {
     if (locked) return
     if (key === 'back') onChange(value.slice(0, -1))
-    else if (key === '-') onChange(value.startsWith('-') ? value.slice(1) : `-${value}`)
-    else if (value.length < 8) onChange(value + key)
+    else if (key === '-') {
+      if (value.startsWith('-')) onChange(value.slice(1))
+      else if (value.length < 8) onChange(`-${value}`)
+    } else if (value.length < 8) onChange(value + key)
   }
   const suffix = exercise.unit === 'ratio' && value.includes(':') ? '' : UNIT_SUFFIX[exercise.unit]
 

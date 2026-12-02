@@ -10,6 +10,7 @@ import {
   displayedStreak,
   gradeReview,
   initialProgress,
+  removeReviews,
   localDate,
   migrateProgress,
   testOut,
@@ -26,6 +27,7 @@ interface ProgressActions {
   finishSprint: (outcome: SprintOutcome) => void
   recordMistake: (item: Omit<ReviewItem, 'box' | 'due'>) => void
   gradeReview: (id: string, correct: boolean) => void
+  dropReviews: (ids: readonly string[]) => void
   setDailyGoal: (xp: number) => void
   setOnboarded: () => void
   testOut: (skillIds: readonly string[]) => void
@@ -59,6 +61,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
       finishSprint: (outcome) => set((s) => completeSprint(s, outcome, today())),
       recordMistake: (item) => set((s) => addMistake(s, item, today())),
       gradeReview: (id, correct) => set((s) => gradeReview(s, id, correct, today())),
+      dropReviews: (ids) => set((s) => removeReviews(s, ids)),
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       setOnboarded: () => set({ onboarded: true }),
       testOut: (skillIds) => set((s) => testOut(s, skillIds)),

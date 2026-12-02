@@ -17,5 +17,6 @@ export function useCountUp(target: number, ms = 700) {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [target, ms, reduce])
-  return value
+  // With reduced motion there's no animation, so always show the current figure.
+  return reduce ? target : value
 }

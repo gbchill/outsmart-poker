@@ -58,9 +58,18 @@ export function signedCash(n: number): string {
 
 /** "a $50" / "an $80": the article for a dollar amount as it's read aloud. */
 export function aMoney(n: number): string {
-  const digits = String(Math.round(Math.abs(n)))
-  const vowel = digits.startsWith('8') || digits === '11' || digits === '18'
-  return `${vowel ? 'an' : 'a'} ${money(n)}`
+  return withMoneyArticle(money(n))
+}
+
+/**
+ * "a" or "an" before a formatted amount, from how its first group is read
+ * aloud: "$80" (eighty), "$800" (eight hundred), "$11,000" (eleven thousand)
+ * and "$18,500" take "an"; "$1,800" (one thousand…) takes "a".
+ */
+export function withMoneyArticle(amount: string): string {
+  const lead = amount.replace(/^[−-]?\$/, '').split(/[,.]/)[0] ?? ''
+  const vowel = lead.startsWith('8') || lead === '11' || lead === '18'
+  return `${vowel ? 'an' : 'a'} ${amount}`
 }
 
 /** Round a probability to a whole "1 in n": 0.0588 → "1 in 17". */

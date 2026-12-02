@@ -74,7 +74,10 @@ export function parseBackup(text: string): ImportResult {
       ok: true,
       progress: migrateProgress(data.progress),
       settings: readSettings(data.settings),
-      exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null,
+      exportedAt:
+        typeof data.exportedAt === 'string' && !Number.isNaN(Date.parse(data.exportedAt))
+          ? data.exportedAt
+          : null,
     }
   }
 

@@ -5,7 +5,7 @@ import {
   valueToBluffRatio,
 } from '../../engine/ev.ts'
 import type { Rng } from '../../engine/rng.ts'
-import { aMoney, cash, money, pct, ratio } from '../text.ts'
+import { aMoney, cash, money, pct, ratio, withMoneyArticle } from '../text.ts'
 import type { ExerciseDraft, Generator, SolutionStep, TableSpec } from '../types.ts'
 import { SIZES, potAndBet } from './potOdds.ts'
 
@@ -161,7 +161,7 @@ export const valueBluffRatioGen: Generator = (rng, tier) => {
         hint: 'Make villain’s call break even: your bluff share equals the equity villain needs to call.',
         solution: [
           {
-            text: `With a $100 pot, villain calls ${cash(100 * size.f)} to win ${cash(100 + 200 * size.f).startsWith('$8') ? 'an' : 'a'} ${cash(100 + 200 * size.f)} pot.`,
+            text: `With a $100 pot, villain calls ${cash(100 * size.f)} to win ${withMoneyArticle(cash(100 + 200 * size.f))} pot.`,
             math: `${cash(100 * size.f)} ÷ ${cash(100 + 200 * size.f)} = ${pct(size.f / (1 + 2 * size.f))}`,
           },
           {

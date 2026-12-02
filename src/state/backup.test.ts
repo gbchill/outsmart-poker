@@ -87,4 +87,15 @@ describe('backups', () => {
     const r = parseBackup(text)
     expect(r.ok && r.settings).toBeNull()
   })
+
+  it('ignores an export date that is not a date', () => {
+    const text = JSON.stringify({
+      app: 'outsmart',
+      version: 2,
+      exportedAt: 'yesterday',
+      progress: sample(),
+    })
+    const r = parseBackup(text)
+    expect(r.ok && r.exportedAt).toBeNull()
+  })
 })

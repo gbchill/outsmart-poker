@@ -18,6 +18,7 @@ import {
   localDate,
   logActivity,
   migrateProgress,
+  removeReviews,
   xpToday,
 } from './progress-logic.ts'
 
@@ -238,5 +239,44 @@ describe('migration', () => {
       '2026-01-01',
     )
     expect(migrateProgress(d)).toEqual(d)
+  })
+
+  it('clamps values a hand-edited file could break things with', () => {
+    const d = migrateProgress({
+      days: [
+        { date: '2026-13-45', xp: 10, lessons: 1 },
+        { date: '2026-02-30', xp: 10, lessons: 1 },
+        { date: '2026-03-01', xp: -40, lessons: -2, practice: 1.7 },
+      ],
+      skills: { a: { level: 2, lessonsAtLevel: -3, attempts: 10, correct: 99 } },
+      review: [
+        { id: 'a:1:9', skillId: 'a', seed: 1, tier: 9, box: -1, due: '2026-03-01' },
+        { id: 'a:2:0', skillId: 'a', seed: 2, tier: 0, box: 0.5, due: '2026-03-01' },
+        { id: 'a:3:0', skillId: 'a', seed: 3, tier: 0, box: 40, due: '2026-03-01' },
+        { id: 'a:4:0', skillId: 'a', seed: 4, tier: 0, box: 2, due: '2026-02-31' },
+      ],
+    })
+    expect(d.days).toEqual([{ date: '2026-03-01', xp: 0, lessons: 0, practice: 1 }])
+    expect(d.skills.a).toEqual({ level: 2, lessonsAtLevel: 0, attempts: 10, correct: 10 })
+    expect(d.review.map((r) => [r.box, r.tier])).toEqual([
+      [1, 4],
+      [1, 0],
+      [5, 0],
+    ])
+    // Grading a clamped item works (it used to read past the intervals and throw).
+    expect(() => gradeReview(d, 'a:3:0', true, '2026-03-02')).not.toThrow()
+  })
+})
+
+describe('removing review items', () => {
+  it('drops the given ids and leaves the rest', () => {
+    let d = addMistake(
+      initialProgress(),
+      { id: 'x:1:0', skillId: 'x', seed: 1, tier: 0 },
+      '2026-03-01',
+    )
+    d = addMistake(d, { id: 'y:2:0', skillId: 'y', seed: 2, tier: 0 }, '2026-03-01')
+    expect(removeReviews(d, ['x:1:0']).review.map((r) => r.id)).toEqual(['y:2:0'])
+    expect(removeReviews(d, [])).toBe(d)
   })
 })
