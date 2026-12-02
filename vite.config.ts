@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { seoPages } from './scripts/seo-plugin.ts'
 
 // BASE_PATH is set by the GitHub Pages workflow (e.g. "/outsmart-poker/").
 // Locally the app is served from the root.
@@ -12,6 +13,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    seoPages(),
     VitePWA({
       // Ask before swapping in a new version, so a lesson is never reloaded mid-question.
       registerType: 'prompt',
@@ -46,6 +48,8 @@ export default defineConfig({
       workbox: {
         // Everything the app needs offline: the page chunks, the equity worker and the fonts.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // The share image is only for link previews; the app never shows it.
+        globIgnores: ['og-image.png'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

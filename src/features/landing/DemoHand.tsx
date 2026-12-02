@@ -5,25 +5,10 @@ import { Button } from '../../components/Button.tsx'
 import { CardPicker } from '../../components/CardPicker.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
 import { RichText } from '../../components/RichText.tsx'
-import { makeExercise } from '../../curriculum/lesson.ts'
-import type { Exercise } from '../../curriculum/types.ts'
 import { FIRST_LESSON } from './links.ts'
-import { UNITS, findSkill } from '../../curriculum/units.ts'
+import { DEMO_SKILL, DEMO_UNIT_NUMBER, demoHand } from './demo.ts'
 import type { Card } from '../../engine/cards.ts'
 import { cn } from '../../lib/cn.ts'
-
-type PickCards = Extract<Exercise, { kind: 'pick-cards' }>
-
-const FOUND = findSkill('count-outs')!
-const UNIT_NUMBER = UNITS.indexOf(FOUND.unit) + 1
-
-/** The n-th demo hand: a real "tap your outs" exercise from lesson 2's generator. */
-function demoHand(n: number): PickCards {
-  for (let seed = 4049 + n * 7919; ; seed++) {
-    const ex = makeExercise(FOUND.skill, seed, 0)
-    if (ex.kind === 'pick-cards') return ex
-  }
-}
 
 type Status = 'idle' | 'correct' | 'revealed'
 
@@ -68,7 +53,7 @@ export function DemoHand({ className }: { className?: string }) {
           Try a hand
         </h2>
         <p className="text-[12px] text-ink-3">
-          Unit {UNIT_NUMBER} · {FOUND.skill.title}
+          Unit {DEMO_UNIT_NUMBER} · {DEMO_SKILL.title}
         </p>
       </div>
       <div className="mt-3 px-1">

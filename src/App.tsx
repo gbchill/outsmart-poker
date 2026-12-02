@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppShell } from './app/AppShell.tsx'
 import { PwaToasts } from './app/PwaToasts.tsx'
+import { RouteTitle } from './app/RouteTitle.tsx'
 import { Toaster } from './components/Toaster.tsx'
 import './state/install.ts'
 import { applyTheme, useSettings } from './state/settings.ts'
@@ -57,6 +58,7 @@ const ProfilePage = lazy(() =>
   import('./features/profile/ProfilePage.tsx').then((m) => ({ default: m.ProfilePage })),
 )
 const Styleguide = lazy(() => import('./features/styleguide/Styleguide.tsx'))
+const OgCard = lazy(() => import('./features/og/OgCard.tsx'))
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
 
@@ -73,29 +75,39 @@ const page = (node: ReactNode) => <Suspense fallback={<PageLoader />}>{node}</Su
 
 const router = createBrowserRouter(
   [
-    { index: true, element: page(<LandingPage />) },
     {
-      element: <AppShell />,
+      element: <RouteTitle />,
       children: [
-        { path: 'learn', element: page(<LearnPage />) },
-        { path: 'practice', element: page(<PracticePage />) },
-        { path: 'tools', element: page(<ToolsPage />) },
-        { path: 'tools/pot-odds', element: page(<PotOddsTool />) },
-        { path: 'tools/equity', element: page(<EquityTool />) },
-        { path: 'tools/outs', element: page(<OutsTool />) },
-        { path: 'tools/ranges', element: page(<RangesTool />) },
-        { path: 'tools/opening', element: page(<OpeningRangesTool />) },
-        { path: 'tools/push-fold', element: page(<PushFoldTool />) },
-        { path: 'profile', element: page(<ProfilePage />) },
-        { path: 'profile/settings', element: page(<SettingsPage />) },
+        { index: true, element: page(<LandingPage />) },
+        {
+          element: <AppShell />,
+          children: [
+            { path: 'learn', element: page(<LearnPage />) },
+            { path: 'practice', element: page(<PracticePage />) },
+            { path: 'tools', element: page(<ToolsPage />) },
+            { path: 'tools/pot-odds', element: page(<PotOddsTool />) },
+            { path: 'tools/equity', element: page(<EquityTool />) },
+            { path: 'tools/outs', element: page(<OutsTool />) },
+            { path: 'tools/ranges', element: page(<RangesTool />) },
+            { path: 'tools/opening', element: page(<OpeningRangesTool />) },
+            { path: 'tools/push-fold', element: page(<PushFoldTool />) },
+            { path: 'profile', element: page(<ProfilePage />) },
+            { path: 'profile/settings', element: page(<SettingsPage />) },
+          ],
+        },
+        { path: 'lesson/:skillId', element: page(<LessonPage />) },
+        { path: 'practice/review', element: page(<ReviewPage />) },
+        { path: 'practice/sprint', element: page(<SprintPage />) },
+        { path: 'welcome', element: page(<WelcomePage />) },
+        ...(import.meta.env.DEV
+          ? [
+              { path: 'styleguide', element: page(<Styleguide />) },
+              { path: 'og-card', element: page(<OgCard />) },
+            ]
+          : []),
+        { path: '*', element: <Navigate to="/" replace /> },
       ],
     },
-    { path: 'lesson/:skillId', element: page(<LessonPage />) },
-    { path: 'practice/review', element: page(<ReviewPage />) },
-    { path: 'practice/sprint', element: page(<SprintPage />) },
-    { path: 'welcome', element: page(<WelcomePage />) },
-    ...(import.meta.env.DEV ? [{ path: 'styleguide', element: page(<Styleguide />) }] : []),
-    { path: '*', element: <Navigate to="/" replace /> },
   ],
   { basename },
 )

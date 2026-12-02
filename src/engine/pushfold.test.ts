@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { suitOf, type Card } from './cards.ts'
 import { ALL_CLASSES, TOTAL_COMBOS, combosOf } from './combos.ts'
-import matrix from './data/preflop-equity.json'
+import matrix from './data/preflop-equity.json' with { type: 'json' }
 import { equityExact, type Hand } from './equity.ts'
 import { CLASS_COUNT, PushFoldGame, comboPairWeights, solvePushFold } from './pushfold.ts'
 import {

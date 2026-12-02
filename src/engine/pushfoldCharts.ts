@@ -1,5 +1,5 @@
 import { ALL_CLASSES, type HandClass } from './combos.ts'
-import charts from './data/pushfold.json'
+import charts from './data/pushfold.json' with { type: 'json' }
 
 /*
  * The precomputed heads-up push/fold charts (scripts/build-pushfold.ts):

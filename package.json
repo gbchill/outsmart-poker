@@ -23,7 +23,8 @@
     "verify:7card": "tsx scripts/verify-7card.ts",
     "icons": "pwa-assets-generator",
     "build:matrix": "tsx scripts/build-preflop-matrix.ts",
-    "build:pushfold": "tsx scripts/build-pushfold.ts"
+    "build:pushfold": "tsx scripts/build-pushfold.ts",
+    "og": "tsx scripts/og-image.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -40,6 +41,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
