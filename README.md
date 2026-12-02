@@ -14,6 +14,8 @@ installs as an app.
 
 ![Tapping the nine outs of a flush draw on the landing page, checking, and reading the worked answer](docs/media/demo.gif)
 
+[Watch the 23-second launch video](docs/media/launch.mp4) (with sound).
+
 ## What's inside
 
 - **A course of 10 units and 30 skills**, from hand rankings and counting outs to pot odds,

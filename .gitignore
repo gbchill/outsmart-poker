@@ -32,3 +32,6 @@ playwright-report
 
 # Session handoff notes (local only, never commit)
 handoff/
+
+# Launch video renders (/brag): large binaries and frame dumps
+brag-output*/
