@@ -1,16 +1,42 @@
 import { MotionConfig } from 'motion/react'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppShell } from './app/AppShell.tsx'
-import { LearnPage } from './features/learn/LearnPage.tsx'
-import { PracticePage } from './features/practice/PracticePage.tsx'
-import { ProfilePage } from './features/profile/ProfilePage.tsx'
-import { ToolsPage } from './features/tools/ToolsPage.tsx'
 import { applyTheme, useSettings } from './state/settings.ts'
 
+// Each page is its own chunk, so the first load only ships what it shows.
+const LearnPage = lazy(() =>
+  import('./features/learn/LearnPage.tsx').then((m) => ({ default: m.LearnPage })),
+)
+const LessonPage = lazy(() =>
+  import('./features/lesson/LessonPage.tsx').then((m) => ({ default: m.LessonPage })),
+)
+const WelcomePage = lazy(() =>
+  import('./features/onboarding/WelcomePage.tsx').then((m) => ({ default: m.WelcomePage })),
+)
+const PracticePage = lazy(() =>
+  import('./features/practice/PracticePage.tsx').then((m) => ({ default: m.PracticePage })),
+)
+const ToolsPage = lazy(() =>
+  import('./features/tools/ToolsPage.tsx').then((m) => ({ default: m.ToolsPage })),
+)
+const ProfilePage = lazy(() =>
+  import('./features/profile/ProfilePage.tsx').then((m) => ({ default: m.ProfilePage })),
+)
 const Styleguide = lazy(() => import('./features/styleguide/Styleguide.tsx'))
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
+
+/** Quiet placeholder while a page chunk loads (usually a few milliseconds). */
+function PageLoader() {
+  return (
+    <div className="grid min-h-[50dvh] place-items-center" aria-busy="true" aria-label="Loading">
+      <span className="size-6 animate-spin rounded-full border-2 border-line border-t-brand" />
+    </div>
+  )
+}
+
+const page = (node: ReactNode) => <Suspense fallback={<PageLoader />}>{node}</Suspense>
 
 const router = createBrowserRouter(
   [
@@ -18,24 +44,15 @@ const router = createBrowserRouter(
       element: <AppShell />,
       children: [
         { index: true, element: <Navigate to="/learn" replace /> },
-        { path: 'learn', element: <LearnPage /> },
-        { path: 'practice', element: <PracticePage /> },
-        { path: 'tools', element: <ToolsPage /> },
-        { path: 'profile', element: <ProfilePage /> },
+        { path: 'learn', element: page(<LearnPage />) },
+        { path: 'practice', element: page(<PracticePage />) },
+        { path: 'tools', element: page(<ToolsPage />) },
+        { path: 'profile', element: page(<ProfilePage />) },
       ],
     },
-    ...(import.meta.env.DEV
-      ? [
-          {
-            path: 'styleguide',
-            element: (
-              <Suspense>
-                <Styleguide />
-              </Suspense>
-            ),
-          },
-        ]
-      : []),
+    { path: 'lesson/:skillId', element: page(<LessonPage />) },
+    { path: 'welcome', element: page(<WelcomePage />) },
+    ...(import.meta.env.DEV ? [{ path: 'styleguide', element: page(<Styleguide />) }] : []),
     { path: '*', element: <Navigate to="/learn" replace /> },
   ],
   { basename },

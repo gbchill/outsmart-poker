@@ -6,6 +6,8 @@
 export const MAX_LEVEL = 5
 /** Lessons needed to finish each level: level 0→1 takes 1 lesson, 4→5 takes 3. */
 export const LESSONS_PER_LEVEL = [1, 2, 2, 3, 3] as const
+/** First-try accuracy a lesson needs to count toward the next level. */
+export const PASS_ACCURACY = 0.5
 /** Leitner boxes: days until the next review after a correct answer. */
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30] as const
 
@@ -107,7 +109,8 @@ export function completeLesson(
   const skill = { ...(data.skills[outcome.skillId] ?? emptySkill()) }
   skill.attempts += outcome.total
   skill.correct += outcome.correct
-  if (skill.level < MAX_LEVEL) {
+  const passed = outcome.total > 0 && outcome.correct / outcome.total >= PASS_ACCURACY
+  if (passed && skill.level < MAX_LEVEL) {
     skill.lessonsAtLevel += 1
     if (skill.lessonsAtLevel >= LESSONS_PER_LEVEL[skill.level]!) {
       skill.level += 1
@@ -183,6 +186,16 @@ export function gradeReview(
 
 export function dueReviews(data: ProgressData, today: string): ReviewItem[] {
   return data.review.filter((r) => daysBetween(r.due, today) >= 0)
+}
+
+/** Placement: mark skills as already known (level 1) without awarding XP. */
+export function testOut(data: ProgressData, skillIds: readonly string[]): ProgressData {
+  const skills = { ...data.skills }
+  for (const id of skillIds) {
+    const current = skills[id] ?? emptySkill()
+    if (current.level < 1) skills[id] = { ...current, level: 1, lessonsAtLevel: 0 }
+  }
+  return { ...data, skills }
 }
 
 export function accuracy(skill: SkillProgress | undefined): number | null {

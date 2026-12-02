@@ -82,6 +82,15 @@ describe('completing lessons', () => {
     expect(data.skills.outs!.attempts).toBe((total + 1) * 10)
   })
 
+  it('only counts a lesson toward the level when at least half was right first time', () => {
+    const failed = completeLesson(initialProgress(), lesson('outs', 20, 3, 10), '2026-05-01')
+    expect(failed.skills.outs!.level).toBe(0)
+    expect(failed.xp).toBe(20) // XP and streak still count
+    expect(failed.streak.current).toBe(1)
+    const passed = completeLesson(initialProgress(), lesson('outs', 20, 5, 10), '2026-05-01')
+    expect(passed.skills.outs!.level).toBe(1)
+  })
+
   it('reports accuracy', () => {
     const data = completeLesson(initialProgress(), lesson('odds', 50, 7, 10), '2026-05-01')
     expect(accuracy(data.skills.odds)).toBeCloseTo(0.7)

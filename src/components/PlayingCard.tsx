@@ -34,7 +34,8 @@ export function PlayingCard({ card, size = 'md', state = 'default', className }:
       role="img"
       aria-label={cardName(card)}
       className={cn(
-        'relative shrink-0 select-none overflow-hidden border border-card-edge bg-card shadow-card',
+        'relative shrink-0 select-none overflow-hidden border border-card-edge bg-card',
+        state !== 'highlight' && 'shadow-card',
         'transition-[transform,opacity,box-shadow] duration-200 ease-out',
         color,
         state === 'highlight' &&

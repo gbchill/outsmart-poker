@@ -56,6 +56,7 @@ export function CardPicker({
                   type="button"
                   disabled={isDead || readOnly}
                   aria-pressed={isSelected}
+                  data-answer=""
                   aria-label={`${cardName(card)}${isDead ? ', on the table' : ''}`}
                   onClick={() => onToggle?.(card)}
                   className={cn(

@@ -1,5 +1,5 @@
 import { Check, Lock, Play } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../lib/cn.ts'
 
 /** Physical chip colors (the same in both themes: they're objects, not UI). */
@@ -128,6 +128,37 @@ export function ChipStack({
   )
 }
 
+/** One chip seen from the side, for stacks that animate chip by chip. */
+export function ChipDisc({ color = 'green', width = 56 }: { color?: ChipColor; width?: number }) {
+  const c = CHIP[color]
+  return (
+    <svg viewBox="0 0 40 22" width={width} height={width * 0.55} aria-hidden>
+      <path d="M2 8v6c0 3.9 8.1 7 18 7s18-3.1 18-7V8" fill={c.side} />
+      <path
+        d="M2 8v6c0 3.9 8.1 7 18 7s18-3.1 18-7V8"
+        fill="none"
+        stroke={c.insert}
+        strokeOpacity=".85"
+        strokeWidth="2.4"
+        strokeDasharray="3 5"
+      />
+      <ellipse cx="20" cy="8" rx="18" ry="7" fill={c.face} />
+      <ellipse cx="20" cy="8" rx="11" ry="4.2" fill={c.inner} />
+      <ellipse
+        cx="20"
+        cy="8"
+        rx="15"
+        ry="5.6"
+        fill="none"
+        stroke={c.insert}
+        strokeOpacity=".9"
+        strokeWidth="1.6"
+        strokeDasharray="2.5 4.5"
+      />
+    </svg>
+  )
+}
+
 /** Mastery level 0–5 as a row of chips: filled up to the level, outlines after. */
 export function MasteryChips({
   level,
@@ -179,16 +210,17 @@ export function ChipNode({
   level = 0,
   size = 72,
   label,
-  onClick,
   selected,
+  ref,
+  ...rest
 }: {
   state: NodeState
   level?: number
   size?: number
   label: string
-  onClick?: () => void
   selected?: boolean
-}) {
+  ref?: Ref<HTMLButtonElement>
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
   const c = CHIP[NODE_COLOR[state]]
   const thickness = Math.round(size * 0.09)
   const icon =
@@ -212,14 +244,11 @@ export function ChipNode({
 
   return (
     <button
+      ref={ref}
       type="button"
-      onClick={onClick}
       aria-label={label}
-      aria-pressed={selected}
-      className={cn(
-        'group relative rounded-full outline-offset-4',
-        state === 'locked' ? 'cursor-pointer' : 'cursor-pointer',
-      )}
+      {...rest}
+      className={cn('group relative cursor-pointer rounded-full outline-offset-4', rest.className)}
       style={{ width: size, height: size + thickness }}
     >
       {state === 'current' ? (

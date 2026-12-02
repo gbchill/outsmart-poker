@@ -1,3 +1,4 @@
+import { useToday } from '../lib/useToday.ts'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import {
@@ -7,6 +8,7 @@ import {
   gradeReview,
   initialProgress,
   localDate,
+  testOut,
   type LessonOutcome,
   type ProgressData,
   type ReviewItem,
@@ -18,6 +20,7 @@ interface ProgressActions {
   gradeReview: (id: string, correct: boolean) => void
   setDailyGoal: (xp: number) => void
   setOnboarded: () => void
+  testOut: (skillIds: readonly string[]) => void
   importData: (data: ProgressData) => void
   reset: () => void
 }
@@ -33,6 +36,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
       gradeReview: (id, correct) => set((s) => gradeReview(s, id, correct, today())),
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       setOnboarded: () => set({ onboarded: true }),
+      testOut: (skillIds) => set((s) => testOut(s, skillIds)),
       importData: (data) => set({ ...initialProgress(), ...data }),
       reset: () => set(initialProgress()),
     }),
@@ -56,5 +60,6 @@ export const useProgress = create<ProgressData & ProgressActions>()(
 
 /** Streak shown in the UI: drops to 0 once a full day has been missed. */
 export function useStreak(): number {
-  return useProgress((s) => displayedStreak(s, today()))
+  const day = useToday()
+  return useProgress((s) => displayedStreak(s, day))
 }

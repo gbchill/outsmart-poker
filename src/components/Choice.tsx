@@ -24,6 +24,7 @@ export function Choice({
       onClick={onSelect}
       disabled={disabled}
       aria-pressed={state === 'selected'}
+      data-answer=""
       className={cn(
         'group flex w-full items-center gap-3 rounded-md border px-4 py-3.5 text-left text-[15px] font-medium',
         'transition-[background-color,border-color,transform,box-shadow] duration-150',
