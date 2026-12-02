@@ -24,7 +24,8 @@
     "icons": "pwa-assets-generator",
     "build:matrix": "tsx scripts/build-preflop-matrix.ts",
     "build:pushfold": "tsx scripts/build-pushfold.ts",
-    "og": "tsx scripts/og-image.ts"
+    "og": "tsx scripts/og-image.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
