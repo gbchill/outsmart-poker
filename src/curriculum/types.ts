@@ -1,4 +1,4 @@
-import type { Card } from '../engine/cards.ts'
+import type { Card, Rank } from '../engine/cards.ts'
 import type { Rng } from '../engine/rng.ts'
 
 /** What the felt table shows for an exercise. */
@@ -10,7 +10,20 @@ export interface TableSpec {
   slots?: number
   pot?: number
   villainBet?: number
+  /** Hero's own bet (bluffs, semi-bluffs, bet-sizing spots). */
+  heroBet?: number
   villainLabel?: string
+}
+
+/**
+ * The combos of one starting hand on a 4×4 suit grid, with the dead cards
+ * that block some of them. `kind` undefined means suited and offsuit together.
+ */
+export interface ComboVisual {
+  high: Rank
+  low: Rank
+  kind?: 'suited' | 'offsuit'
+  dead: Card[]
 }
 
 /** One line of a worked solution: a sentence, optionally with the arithmetic. */
@@ -19,7 +32,7 @@ export interface SolutionStep {
   math?: string
 }
 
-export type NumericUnit = '%' | 'ratio' | '$' | 'outs' | 'cards'
+export type NumericUnit = '%' | 'ratio' | '$' | 'outs' | 'cards' | 'combos'
 
 interface ExerciseBase {
   /** Stable id: skill, seed and tier. Used for the mistakes queue. */
@@ -39,6 +52,8 @@ interface ExerciseBase {
   answerLabel: string
   /** Cards to light up on the table when the solution is shown. */
   highlight?: Card[]
+  /** A combo grid shown with the worked solution. */
+  combos?: ComboVisual
 }
 
 export interface ChoiceExercise extends ExerciseBase {
@@ -81,6 +96,7 @@ export interface ConceptCard {
   body: string[]
   table?: TableSpec
   highlight?: Card[]
+  combos?: ComboVisual
   formula?: string
 }
 

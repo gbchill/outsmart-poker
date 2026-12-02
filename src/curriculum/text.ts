@@ -40,6 +40,32 @@ export function pct(value: number, digits = 1): string {
 
 export const money = (n: number) => `$${n.toLocaleString('en-US')}`
 
+/** Dollars with cents when needed and a real minus sign: "$40", "$12.50", "−$7.25". */
+export function cash(n: number): string {
+  const abs = Math.abs(n)
+  const rounded = Math.round(abs * 100) / 100
+  const text = Number.isInteger(rounded)
+    ? rounded.toLocaleString('en-US')
+    : rounded.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return `${n < 0 && rounded !== 0 ? '−' : ''}$${text}`
+}
+
+/** EV with an explicit sign: "+$10", "−$12.50", "$0". */
+export function signedCash(n: number): string {
+  const text = cash(n)
+  return n > 0 && text !== '$0' ? `+${text}` : text
+}
+
+/** "a $50" / "an $80": the article for a dollar amount as it's read aloud. */
+export function aMoney(n: number): string {
+  const digits = String(Math.round(Math.abs(n)))
+  const vowel = digits.startsWith('8') || digits === '11' || digits === '18'
+  return `${vowel ? 'an' : 'a'} ${money(n)}`
+}
+
+/** Round a probability to a whole "1 in n": 0.0588 → "1 in 17". */
+export const oneInText = (p: number) => `1 in ${Math.round(1 / p).toLocaleString('en-US')}`
+
 export function ratio(x: number): string {
   const v = Math.round(x * 10) / 10
   return `${Number.isInteger(v) ? v.toFixed(0) : v.toFixed(1)} : 1`

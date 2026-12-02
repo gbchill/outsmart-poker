@@ -3,6 +3,7 @@ import { AlertDialog } from 'radix-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button.tsx'
+import { ComboMatrix } from '../../components/ComboMatrix.tsx'
 import { ChipGlyph } from '../../components/Chips.tsx'
 import { FeedbackBar } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
@@ -175,6 +176,7 @@ function LessonRunner({
             formula={concept.formula}
             table={concept.table}
             highlight={concept.highlight}
+            combos={concept.combos}
           />
         ) : exercise ? (
           <div className="flex flex-col gap-6">
@@ -186,7 +188,11 @@ function LessonRunner({
               showSolution={showSolution}
             />
             {showSolution ? (
-              <SolutionPanel steps={exercise.solution} answer={exercise.answerLabel} />
+              <SolutionPanel
+                steps={exercise.solution}
+                answer={exercise.answerLabel}
+                combos={exercise.combos}
+              />
             ) : null}
           </div>
         ) : null}
@@ -237,6 +243,7 @@ function ConceptView({
   formula,
   table,
   highlight,
+  combos,
 }: {
   eyebrow: string
   title: string
@@ -244,6 +251,7 @@ function ConceptView({
   formula?: string
   table?: Skill['concept'][number]['table']
   highlight?: number[]
+  combos?: Skill['concept'][number]['combos']
 }) {
   return (
     <article className="flex flex-col gap-5">
@@ -266,11 +274,13 @@ function ConceptView({
           slots={table.slots ?? (table.board ? 5 : 0)}
           pot={table.pot}
           villainBet={table.villainBet}
+          heroBet={table.heroBet}
           highlight={highlight}
         />
       ) : null}
+      {combos ? <ComboMatrix {...combos} /> : null}
       {formula ? (
-        <p className="num rounded-lg border border-line bg-surface px-4 py-3 text-[15px] text-ink">
+        <p className="num whitespace-pre-wrap rounded-lg border border-line bg-surface px-4 py-3 text-[15px] text-ink">
           {formula}
         </p>
       ) : null}

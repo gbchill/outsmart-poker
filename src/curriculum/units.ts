@@ -1,5 +1,13 @@
 import { parseCards } from '../engine/cards.ts'
+import { alphaGen, mdfGen, valueBluffRatioGen } from './generators/betSizing.ts'
+import {
+  blockersGen,
+  combosGen,
+  preflopOddsGen,
+  valueBluffCombosGen,
+} from './generators/combinatorics.ts'
 import { callFoldDraw, callFoldEquity } from './generators/decisions.ts'
+import { bluffEvGen, evCallGen, impliedOddsGen, semiBluffGen } from './generators/ev.ts'
 import { countingCards, handRankings, percentages } from './generators/foundations.ts'
 import { exactOdds, oddsConversion, ruleOf2And4Gen } from './generators/odds.ts'
 import { comboDraws, countOuts, dirtyOuts } from './generators/outs.ts'
@@ -287,6 +295,253 @@ export const UNITS: Unit[] = [
               'When you know villain’s hand, your equity is the share of the pot you’d win across every possible runout. Ties count as half.',
               'Outsmart counts every runout exactly, so the answers are precise, not estimates.',
             ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'expected-value',
+    title: 'Expected value',
+    description: 'What a decision wins or loses on average, in dollars.',
+    skills: [
+      {
+        id: 'ev-call',
+        title: 'EV of a call',
+        summary: 'Your share of the final pot, minus the call.',
+        generate: evCallGen,
+        concept: [
+          {
+            title: 'The average result',
+            body: [
+              'Expected value (EV) is what a decision wins or loses on average, if you could make it many times.',
+              'When you call, you win your equity’s share of the final pot, and you always pay the call.',
+            ],
+            table: { pot: 100, villainBet: 50, villain: 'hidden', slots: 0 },
+            formula: '30% × $200 − $50 = +$10',
+          },
+          {
+            title: 'Zero is break-even',
+            body: [
+              'At exactly the required equity a call is worth $0. Above it, calling makes money. Below it, folding (always $0) is better.',
+            ],
+            formula: '25% × $200 − $50 = $0',
+          },
+        ],
+      },
+      {
+        id: 'bluff-ev',
+        title: 'Bluff EV',
+        summary: 'A bluff wins only when they fold.',
+        generate: bluffEvGen,
+        concept: [
+          {
+            title: 'Folds pay, calls cost',
+            body: [
+              'A pure bluff can’t win at showdown. It wins the pot when villain folds and loses the bet when villain calls.',
+              'Here your flush draw missed. You bet $50 into $100, and villain folds half the time.',
+            ],
+            table: {
+              hero: c('8h 7h'),
+              board: c('Ah Kc 4h 2s Qd'),
+              villain: 'hidden',
+              pot: 100,
+              heroBet: 50,
+            },
+            formula: '50% × $100 − 50% × $50 = +$25',
+          },
+          {
+            title: 'The break-even fold rate',
+            body: [
+              'A bluff breaks even when folds win back what the calls cost: your bet divided by the pot plus your bet.',
+            ],
+            formula: '$50 ÷ ($100 + $50) = 33.3%',
+          },
+        ],
+      },
+      {
+        id: 'implied-odds',
+        title: 'Implied odds',
+        summary: 'When later streets pay for a call that’s too expensive now.',
+        generate: impliedOddsGen,
+        concept: [
+          {
+            title: 'Money you win later',
+            body: [
+              'Sometimes the price is too high right now, but you’ll win more on the river when you hit.',
+              'A turn flush draw hits 9 of 46 cards: about 4.1 to 1 against. To call $50, a hit must pay about $205, and the pot only holds $150.',
+            ],
+            table: {
+              hero: c('Ah Kh'),
+              board: c('Qh 7h 2c 3s'),
+              villain: 'hidden',
+              pot: 100,
+              villainBet: 50,
+            },
+            formula: '$50 × 37 ÷ 9 − $150 = $55.56 more',
+          },
+        ],
+      },
+      {
+        id: 'semi-bluff',
+        title: 'Semi-bluffs',
+        summary: 'Bet a draw: win now when they fold, or later when you hit.',
+        generate: semiBluffGen,
+        concept: [
+          {
+            title: 'Two ways to win',
+            body: [
+              'A semi-bluff is a bet with a draw. You win the pot when villain folds, and when called you still hit about 35% of the time.',
+              'Shoving $100 into $100 with this flush draw when villain folds 40% of the time:',
+            ],
+            table: {
+              hero: c('Jh Th'),
+              board: c('Ah 7h 2c'),
+              villain: 'hidden',
+              pot: 100,
+              heroBet: 100,
+            },
+            formula: '40% × $100 + 60% × (35% × $300 − $100) ≈ +$43',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'combinatorics',
+    title: 'Combinatorics',
+    description: 'Count the hands villain can hold, and the cards that block them.',
+    skills: [
+      {
+        id: 'combos',
+        title: 'Counting combos',
+        summary: 'Pairs, suited and offsuit hands, and what the board removes.',
+        generate: combosGen,
+        concept: [
+          {
+            title: 'Hands come in combos',
+            body: [
+              'AK can be dealt in 16 ways, one for each pairing of suits. Each way is a combo: 4 suited and 12 offsuit.',
+              'A pair like AA has 6 combos: pick two of the four aces.',
+            ],
+            combos: { high: 12, low: 11, dead: [] },
+            formula: 'AK: 4 × 4 = 16     AA: C(4, 2) = 6',
+          },
+          {
+            title: 'The board removes combos',
+            body: [
+              'Villain can’t hold a card you can see. With an ace on the board, three aces are left for villain’s AK.',
+            ],
+            table: { board: c('As 7d 2c'), villain: 'hidden', slots: 5 },
+            combos: { high: 12, low: 11, dead: c('As 7d 2c') },
+            formula: '3 × 4 = 12 combos of AK',
+          },
+        ],
+      },
+      {
+        id: 'blockers',
+        title: 'Blockers',
+        summary: 'The cards in your hand are cards villain can’t have.',
+        generate: blockersGen,
+        concept: [
+          {
+            title: 'You hold their cards',
+            body: [
+              'Your own cards are blockers. Holding one ace cuts villain’s AA from 6 combos to 3.',
+            ],
+            table: { hero: c('Ad Qc'), villain: 'hidden', slots: 0 },
+            combos: { high: 12, low: 12, dead: c('Ad Qc') },
+            formula: 'AA with an ace in your hand: C(3, 2) = 3',
+          },
+        ],
+      },
+      {
+        id: 'preflop-odds',
+        title: 'Preflop odds',
+        summary: 'Pairs, sets and flushes, counted rather than memorised.',
+        generate: preflopOddsGen,
+        concept: [
+          {
+            title: 'Count, then divide',
+            body: [
+              'Every preflop chance is the combos that do it over all the combos possible.',
+              'There are 1,326 starting hands and 78 of them are pairs, so you’re dealt a pair 1 time in 17. A pair flops a set or better about 1 time in 8.5.',
+            ],
+            formula: '78 ÷ 1,326 = 5.9%     set on the flop: 11.8%',
+          },
+        ],
+      },
+      {
+        id: 'value-bluff-combos',
+        title: 'Value versus bluffs',
+        summary: 'Count villain’s bluffs to decide a river call.',
+        generate: valueBluffCombosGen,
+        concept: [
+          {
+            title: 'How often are they bluffing?',
+            body: [
+              'When villain bets the river, count their value combos and their bluff combos. A bluff-catcher wins exactly as often as villain is bluffing.',
+              'Compare that share with the equity the price demands.',
+            ],
+            formula: '8 bluffs ÷ 20 combos = 40%  >  25% needed → call',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bet-sizing',
+    title: 'Bet sizing',
+    description: 'What a bet size asks of both players.',
+    skills: [
+      {
+        id: 'alpha',
+        title: 'Alpha',
+        summary: 'How often a bluff has to work.',
+        generate: alphaGen,
+        concept: [
+          {
+            title: 'The bluffer’s number',
+            body: [
+              'Alpha is the fold rate a pure bluff needs to break even: what you risk over what you risk plus the pot.',
+              'Bet half the pot and villain must fold a third of the time.',
+            ],
+            table: { pot: 100, heroBet: 50, villain: 'hidden', slots: 0 },
+            formula: '$50 ÷ ($100 + $50) = 33.3%',
+          },
+        ],
+      },
+      {
+        id: 'mdf',
+        title: 'Minimum defense',
+        summary: 'How much of your range must keep going.',
+        generate: mdfGen,
+        concept: [
+          {
+            title: 'Defend enough',
+            body: [
+              'If you fold too often, villain profits by betting any two cards. The minimum defense frequency (MDF) is the share of your range that must continue.',
+              'It’s the other side of alpha: 1 − alpha.',
+            ],
+            table: { pot: 100, villainBet: 50, villain: 'hidden', slots: 0 },
+            formula: '$100 ÷ ($100 + $50) = 66.7%',
+          },
+        ],
+      },
+      {
+        id: 'value-bluff-ratio',
+        title: 'Value-to-bluff ratio',
+        summary: 'How many bluffs a river bet can carry.',
+        generate: valueBluffRatioGen,
+        concept: [
+          {
+            title: 'Balance the river',
+            body: [
+              'On the river, bluff exactly as often as villain needs equity to call. Their bluff-catchers then break even.',
+              'With a pot-sized bet villain needs 33.3%, so you bet two value hands for every bluff.',
+            ],
+            table: { pot: 100, heroBet: 100, villain: 'hidden', slots: 0 },
+            formula: '$100 ÷ ($100 + 2 × $100) = 33.3%     value : bluff = 2 : 1',
           },
         ],
       },

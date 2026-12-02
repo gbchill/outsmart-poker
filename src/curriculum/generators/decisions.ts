@@ -3,7 +3,7 @@ import { equityExact, type Hand } from '../../engine/equity.ts'
 import { hitProbability, requiredEquity } from '../../engine/odds.ts'
 import { Dealer, retry } from '../dealer.ts'
 import { DRAWS, buildDraw, type DrawType } from '../draws.ts'
-import { money, pct, plural, streetName, withArticle } from '../text.ts'
+import { aMoney, money, pct, plural, streetName, withArticle } from '../text.ts'
 import type { Generator } from '../types.ts'
 import { potAndBet } from './potOdds.ts'
 
@@ -51,7 +51,7 @@ export const callFoldDraw: Generator = (rng, tier) => {
         math: `Chance to hit ≈ ${pct(eq)}${cards === 2 ? '' : ` (${outs} ÷ ${unseen})`}`,
       },
       {
-        text: `To call you need ${money(bet)} out of a ${money(pot + 2 * bet)} final pot.`,
+        text: `To call you need ${money(bet)} out of ${aMoney(pot + 2 * bet)} final pot.`,
         math: `${money(bet)} ÷ ${money(pot + 2 * bet)} = ${pct(req)}`,
       },
       {
@@ -106,7 +106,7 @@ export const callFoldEquity: Generator = (rng, tier) => {
     solution: [
       { text: `Against this hand your equity is ${pct(eq)}, counted over all ${runouts}.` },
       {
-        text: `The price: ${money(bet)} to win a ${money(pot + 2 * bet)} pot.`,
+        text: `The price: ${money(bet)} to win ${aMoney(pot + 2 * bet)} pot.`,
         math: `${money(bet)} ÷ ${money(pot + 2 * bet)} = ${pct(req)}`,
       },
       { text: call ? `${pct(eq)} > ${pct(req)}: call.` : `${pct(eq)} < ${pct(req)}: fold.` },

@@ -2,13 +2,19 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../../engine/cards.ts'
 import { CardPicker } from '../../components/CardPicker.tsx'
+import { ComboMatrix } from '../../components/ComboMatrix.tsx'
 import { Choice, type ChoiceState } from '../../components/Choice.tsx'
 import type { FeedbackStatus } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
 import { NumberPad, type PadKey } from '../../components/NumberPad.tsx'
 import { RichText } from '../../components/RichText.tsx'
 import { allowedKeys } from '../../curriculum/answers.ts'
-import type { Exercise, NumericExercise, SolutionStep } from '../../curriculum/types.ts'
+import type {
+  ComboVisual,
+  Exercise,
+  NumericExercise,
+  SolutionStep,
+} from '../../curriculum/types.ts'
 import { cn } from '../../lib/cn.ts'
 import type { Response } from './useLesson.ts'
 
@@ -58,6 +64,7 @@ export function ExerciseView({
           slots={table.slots ?? (table.board ? 5 : 0)}
           pot={table.pot}
           villainBet={table.villainBet}
+          heroBet={table.heroBet}
           villainLabel={table.villainLabel}
           highlight={highlight}
           dealKey={exercise.id}
@@ -180,6 +187,7 @@ const UNIT_SUFFIX: Record<NumericExercise['unit'], string> = {
   $: '',
   outs: 'outs',
   cards: 'cards',
+  combos: 'combos',
 }
 
 function NumericInput({
@@ -206,6 +214,7 @@ function NumericInput({
   const onKey = (key: PadKey) => {
     if (locked) return
     if (key === 'back') onChange(value.slice(0, -1))
+    else if (key === '-') onChange(value.startsWith('-') ? value.slice(1) : `-${value}`)
     else if (value.length < 8) onChange(value + key)
   }
   const suffix = exercise.unit === 'ratio' && value.includes(':') ? '' : UNIT_SUFFIX[exercise.unit]
@@ -245,7 +254,15 @@ function NumericInput({
   )
 }
 
-export function SolutionPanel({ steps, answer }: { steps: SolutionStep[]; answer: string }) {
+export function SolutionPanel({
+  steps,
+  answer,
+  combos,
+}: {
+  steps: SolutionStep[]
+  answer: string
+  combos?: ComboVisual
+}) {
   const reduce = useReducedMotion()
   return (
     <motion.section
@@ -260,6 +277,7 @@ export function SolutionPanel({ steps, answer }: { steps: SolutionStep[]; answer
         </h2>
         <span className="num text-sm font-semibold text-brand-text">{answer}</span>
       </div>
+      {combos ? <ComboMatrix {...combos} className="mb-5" /> : null}
       <ol className="flex flex-col gap-4">
         {steps.map((step, i) => (
           <li key={i} className="flex gap-3">

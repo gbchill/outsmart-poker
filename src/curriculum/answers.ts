@@ -49,8 +49,8 @@ export function isNumericCorrect(input: string, exercise: NumericExercise): bool
 /** Which characters the answer box accepts for a unit (for the on-screen keypad). */
 export function allowedKeys(unit: NumericUnit): string[] {
   const base = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
-  if (unit === 'outs' || unit === 'cards') return base
+  if (unit === 'outs' || unit === 'cards' || unit === 'combos') return base
   if (unit === '%') return [...base, '.', '%']
   if (unit === 'ratio') return [...base, '.', ':']
-  return [...base, '.']
+  return [...base, '.', '-']
 }

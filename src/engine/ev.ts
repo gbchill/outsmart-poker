@@ -64,3 +64,15 @@ export function evSemiBluff(
 ): number {
   return foldFrequency * pot + (1 - foldFrequency) * (equityWhenCalled * (pot + 2 * bet) - bet)
 }
+
+/**
+ * How often villain must fold for a semi-bluff to break even. When called,
+ * the bet is worth X = eq·(P + 2B) − B; folds must cover that loss:
+ * f·P + (1 − f)·X = 0  →  f = −X / (P − X). Returns 0 when the bet already
+ * makes money even if it is always called.
+ */
+export function semiBluffBreakEvenFold(pot: number, bet: number, equityWhenCalled: number): number {
+  const whenCalled = equityWhenCalled * (pot + 2 * bet) - bet
+  if (whenCalled >= 0) return 0
+  return -whenCalled / (pot - whenCalled)
+}

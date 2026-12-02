@@ -11,6 +11,7 @@ import {
   type NodeState,
 } from '../../components/Chips.tsx'
 import { Choice } from '../../components/Choice.tsx'
+import { ComboMatrix } from '../../components/ComboMatrix.tsx'
 import { FeedbackBar, type FeedbackStatus } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
 import { Logo } from '../../components/Logo.tsx'
@@ -259,7 +260,32 @@ export default function Styleguide() {
             <NumberPad
               onKey={(k) => setPad((p) => (k === 'back' ? p.slice(0, -1) : (p + k).slice(0, 8)))}
             />
+            <p className="mb-2 mt-4 text-sm text-ink-2">Signed answers (EV in dollars):</p>
+            <NumberPad
+              allow={['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '-']}
+              onKey={(k) =>
+                setPad((p) =>
+                  k === 'back'
+                    ? p.slice(0, -1)
+                    : k === '-'
+                      ? p.startsWith('-')
+                        ? p.slice(1)
+                        : `-${p}`
+                      : (p + k).slice(0, 8),
+                )
+              }
+            />
           </div>
+        </div>
+      </Section>
+
+      <Section title="Combo grid">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <ComboMatrix high={12} low={11} dead={[]} />
+          <ComboMatrix high={12} low={11} dead={parseCards('As 7d 2c Kh')} />
+          <ComboMatrix high={12} low={12} dead={parseCards('Ad Qc')} />
+          <ComboMatrix high={9} low={8} kind="suited" dead={parseCards('Jh 4c 8d')} />
+          <ComboMatrix high={9} low={8} kind="offsuit" dead={parseCards('Jh 4c 8d')} />
         </div>
       </Section>
 

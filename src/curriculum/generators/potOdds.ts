@@ -76,13 +76,14 @@ export const requiredEquityGen: Generator = (rng, tier) => {
   }
 }
 
-const SIZES: { label: string; f: number }[] = [
-  { label: 'a third of the pot', f: 1 / 3 },
-  { label: 'half the pot', f: 1 / 2 },
-  { label: 'two thirds of the pot', f: 2 / 3 },
-  { label: 'three quarters of the pot', f: 3 / 4 },
-  { label: 'the size of the pot', f: 1 },
-  { label: 'twice the pot', f: 2 },
+/** Common bet sizes, as a fraction of the pot. Shared by the bet-sizing unit. */
+export const SIZES: { label: string; short: string; f: number }[] = [
+  { label: 'a third of the pot', short: '⅓ pot', f: 1 / 3 },
+  { label: 'half the pot', short: '½ pot', f: 1 / 2 },
+  { label: 'two thirds of the pot', short: '⅔ pot', f: 2 / 3 },
+  { label: 'three quarters of the pot', short: '¾ pot', f: 3 / 4 },
+  { label: 'the size of the pot', short: 'pot', f: 1 },
+  { label: 'twice the pot', short: '2× pot', f: 2 },
 ]
 
 /** Unit 4 · Shortcuts: the equity each common bet size demands. */

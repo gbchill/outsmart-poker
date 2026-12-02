@@ -39,8 +39,7 @@ export function LearnPage() {
             />
           ))}
           <p className="mt-4 pb-8 text-center text-sm text-ink-3">
-            More units are on the way: expected value, combinatorics, bet sizing and preflop
-            strategy.
+            Next up: preflop opening ranges and short-stack push/fold.
           </p>
         </div>
       </div>

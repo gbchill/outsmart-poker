@@ -4,6 +4,7 @@ import {
   evBluff,
   evCall,
   evSemiBluff,
+  semiBluffBreakEvenFold,
   impliedOddsNeeded,
   minimumDefenseFrequency,
   optimalBluffShare,
@@ -60,5 +61,21 @@ describe('expected value', () => {
     expect(evSemiBluff(100, 50, 0.5, 0.35)).toBeCloseTo(60)
     // Never folds: the bet becomes a call with equity, 0.35 × 200 − 50.
     expect(evSemiBluff(100, 50, 0, 0.35)).toBeCloseTo(evCall(100, 50, 0.35))
+  })
+
+  it('finds the fold frequency that makes a semi-bluff break even', () => {
+    // A turn flush draw (9/46) betting pot: worth less than zero when called.
+    for (const [pot, bet, eq] of [
+      [100, 100, 9 / 46],
+      [100, 50, 8 / 46],
+      [240, 180, 0.15],
+    ] as const) {
+      const f = semiBluffBreakEvenFold(pot, bet, eq)
+      expect(f).toBeGreaterThan(0)
+      expect(f).toBeLessThan(breakEvenFoldFrequency(pot, bet))
+      expect(evSemiBluff(pot, bet, f, eq)).toBeCloseTo(0)
+    }
+    // Enough equity to bet even when always called: no folds needed.
+    expect(semiBluffBreakEvenFold(100, 50, 0.45)).toBe(0)
   })
 })
