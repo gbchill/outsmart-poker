@@ -13,6 +13,10 @@ import {
 import { Choice } from '../../components/Choice.tsx'
 import { ActivityCalendar } from '../../components/ActivityCalendar.tsx'
 import { ComboMatrix } from '../../components/ComboMatrix.tsx'
+import { GridCard } from '../../components/GridCard.tsx'
+import { SeatStrip } from '../../components/SeatStrip.tsx'
+import { StackSlider } from '../../components/StackSlider.tsx'
+import { chartGrid } from '../../curriculum/generators/pushfold.ts'
 import { Switch } from '../../components/Switch.tsx'
 import { ThemePicker } from '../../components/ThemePreview.tsx'
 import { XpChart, XpTable } from '../../components/XpChart.tsx'
@@ -77,6 +81,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function Styleguide() {
   const fourColor = useSettings((s) => s.fourColorDeck)
   const setFourColor = useSettings((s) => s.setFourColorDeck)
+  const [stack, setStack] = useState(10)
   const theme = useSettings((s) => s.theme)
   const setTheme = useSettings((s) => s.setTheme)
   const [picked, setPicked] = useState<Card[]>(parseCards('Ah 9h 3h'))
@@ -340,6 +345,26 @@ export default function Styleguide() {
               Update toast
             </Button>
           </div>
+        </div>
+      </Section>
+
+      <Section title="Preflop">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <SeatStrip seat="UTG" />
+            <SeatStrip seat="CO" />
+            <SeatStrip seat="BTN" />
+            <StackSlider
+              value={stack}
+              onChange={setStack}
+              min={1}
+              max={25}
+              stops={[5, 10, 15, 20, 25]}
+              label="Stack"
+              format={(v) => `${v}bb`}
+            />
+          </div>
+          <GridCard grid={chartGrid('push', stack, 'K7o')} />
         </div>
       </Section>
 

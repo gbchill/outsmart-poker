@@ -44,6 +44,12 @@ const RangesTool = lazy(() =>
 const SettingsPage = lazy(() =>
   import('./features/profile/SettingsPage.tsx').then((m) => ({ default: m.SettingsPage })),
 )
+const OpeningRangesTool = lazy(() =>
+  import('./features/tools/OpeningRangesTool.tsx').then((m) => ({ default: m.OpeningRangesTool })),
+)
+const PushFoldTool = lazy(() =>
+  import('./features/tools/PushFoldTool.tsx').then((m) => ({ default: m.PushFoldTool })),
+)
 const ProfilePage = lazy(() =>
   import('./features/profile/ProfilePage.tsx').then((m) => ({ default: m.ProfilePage })),
 )
@@ -75,6 +81,8 @@ const router = createBrowserRouter(
         { path: 'tools/equity', element: page(<EquityTool />) },
         { path: 'tools/outs', element: page(<OutsTool />) },
         { path: 'tools/ranges', element: page(<RangesTool />) },
+        { path: 'tools/opening', element: page(<OpeningRangesTool />) },
+        { path: 'tools/push-fold', element: page(<PushFoldTool />) },
         { path: 'profile', element: page(<ProfilePage />) },
         { path: 'profile/settings', element: page(<SettingsPage />) },
       ],

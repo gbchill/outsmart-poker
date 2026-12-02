@@ -1,4 +1,7 @@
-import { ArrowUpRight, Grid3x3, Layers, Percent, Scale } from 'lucide-react'
+import { ArrowUpRight, Armchair, Grid3x3, Layers, Percent, Scale, Zap } from 'lucide-react'
+import { RFI_PERCENT } from '../../curriculum/data/rfi-ranges.ts'
+import { chartSummary } from '../../engine/pushfoldCharts.ts'
+import { formatPercent } from '../../lib/format.ts'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Page } from '../../app/AppShell.tsx'
@@ -42,6 +45,22 @@ const TOOLS: {
     icon: Grid3x3,
     figure: '1,326',
     caption: 'starting hands in all',
+  },
+  {
+    to: '/tools/opening',
+    title: 'Opening ranges',
+    description: 'What to raise from each seat when it’s folded to you, 6-max at 100bb.',
+    icon: Armchair,
+    figure: formatPercent(RFI_PERCENT.BTN),
+    caption: 'of hands opened from the button',
+  },
+  {
+    to: '/tools/push-fold',
+    title: 'Push/fold charts',
+    description: 'Heads-up Nash shoving and calling ranges from 1 to 25 big blinds.',
+    icon: Zap,
+    figure: formatPercent(chartSummary(10).pushShare),
+    caption: 'of hands shoved from the small blind at 10bb',
   },
 ]
 
