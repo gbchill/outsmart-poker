@@ -25,7 +25,8 @@
     "build:matrix": "tsx scripts/build-preflop-matrix.ts",
     "build:pushfold": "tsx scripts/build-pushfold.ts",
     "og": "tsx scripts/og-image.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "media": "tsx scripts/readme-media.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
