@@ -43,6 +43,14 @@ green) that pass a color-vision-deficiency validator on the adjacent-pair test i
 the range and push/fold grids passes the ordinal checks (monotone lightness, ΔL ≥ 0.06,
 light end ≥ 2:1) in both themes. Light-mode slots under 3:1 always carry a direct label.
 
+**XP bars** use their own `xp-bar` token (XP is a reward, so it's gold): `#d28e05` dark and
+`#b07a0c` light. Both were run through the dataviz validator: inside the lightness band and at
+least 3:1 against the surface (the brighter UI gold is only 2.4:1 on white, too faint for a bar).
+The XP chart follows the dataviz mark specs: columns at most 24px wide with a 4px rounded top and
+a square foot, solid hairline gridlines, the daily goal as the one dashed line (it's a
+threshold), direct labels only for today and the best day, a tooltip on hover and keyboard focus,
+and a table view with the same numbers.
+
 ## Type
 
 | Use              | Face             | Notes                                              |
@@ -64,18 +72,23 @@ Fonts are self-hosted through @fontsource (no third-party font requests; works o
 
 ## Components
 
-| Component                                    | File                         | Notes                                                                                                                   |
-| -------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| PlayingCard, CardBack, CardSlot              | `components/PlayingCard.tsx` | 4 sizes; states default / highlight / selected / dim / win; SVG suits (Unicode suits render as emoji on some platforms) |
-| FeltTable                                    | `components/FeltTable.tsx`   | Villain seat, pot, board slots, hero seat, bet chips, deal animation                                                    |
-| ChipNode, ChipGlyph, ChipStack, MasteryChips | `components/Chips.tsx`       | Lesson nodes are pressable chips: locked / available / current / completed / mastered                                   |
-| Button, Kbd, IconButton                      | `components/Button.tsx`      | primary / secondary / ghost / amber / danger; keyboard hints on pointer devices                                         |
-| Choice                                       | `components/Choice.tsx`      | idle / selected (neutral) / correct (green) / incorrect (amber) / muted                                                 |
-| CardPicker                                   | `components/CardPicker.tsx`  | 4×13 deck grid; dead cards disabled; post-check marking                                                                 |
-| NumberPad                                    | `components/NumberPad.tsx`   | Includes `%` and `:` so "25%" and "3:1" are one tap each                                                                |
-| FeedbackBar                                  | `components/FeedbackBar.tsx` | Check → Correct (+XP, Why?) / Not quite (Try again, See solution) / Solution                                            |
-| SegmentedProgress, ProgressRing              | `components/Progress.tsx`    |                                                                                                                         |
-| StatRow, StatTile                            | `components/Stat.tsx`        |                                                                                                                         |
+| Component                                    | File                                                         | Notes                                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| PlayingCard, CardBack, CardSlot              | `components/PlayingCard.tsx`                                 | 4 sizes; states default / highlight / selected / dim / win; SVG suits (Unicode suits render as emoji on some platforms) |
+| FeltTable                                    | `components/FeltTable.tsx`                                   | Villain seat, pot, board slots, hero seat, bet chips, deal animation                                                    |
+| ChipNode, ChipGlyph, ChipStack, MasteryChips | `components/Chips.tsx`                                       | Lesson nodes are pressable chips: locked / available / current / completed / mastered                                   |
+| Button, Kbd, IconButton                      | `components/Button.tsx`                                      | primary / secondary / ghost / amber / danger; keyboard hints on pointer devices                                         |
+| Choice                                       | `components/Choice.tsx`                                      | idle / selected (neutral) / correct (green) / incorrect (amber) / muted                                                 |
+| CardPicker                                   | `components/CardPicker.tsx`                                  | 4×13 deck grid; dead cards disabled; post-check marking                                                                 |
+| NumberPad                                    | `components/NumberPad.tsx`                                   | Includes `%` and `:` so "25%" and "3:1" are one tap each                                                                |
+| FeedbackBar                                  | `components/FeedbackBar.tsx`                                 | Check → Correct (+XP, Why?) / Not quite (Try again, See solution) / Solution                                            |
+| SegmentedProgress, ProgressRing              | `components/Progress.tsx`                                    |                                                                                                                         |
+| StatRow, StatTile                            | `components/Stat.tsx`                                        |                                                                                                                         |
+| ComboMatrix                                  | `components/ComboMatrix.tsx`                                 | 4×4 suit grid for one hand; combos blocked by visible cards are crossed out; aria summary ("AK: 16 combos, 4 blocked")  |
+| XpChart, XpTable                             | `components/XpChart.tsx`                                     | 14-day XP columns with goal threshold, tooltips, focusable bars, and the table twin                                     |
+| ActivityCalendar                             | `components/ActivityCalendar.tsx`                            | Rolling six weeks; consecutive practice days join into one gold band, even across months; today ringed                  |
+| ThemePicker, Switch, Segmented               | `components/ThemePreview.tsx`, `Switch.tsx`, `Segmented.tsx` | Theme radio group with miniature app previews; on/off switch; option row                                                |
+| Toaster                                      | `components/Toaster.tsx`                                     | Radix Toast: icon, title, detail, optional action; bottom-right on desktop, above the tab bar on phones                 |
 
 ## Do / don't
 
@@ -98,13 +111,22 @@ Do these:
 The patterns were researched on Mobbin and saved in the collection
 "Outsmart: UI references". The key references:
 
-| Screen        | Pattern borrowed                                                   | Reference                          |
-| ------------- | ------------------------------------------------------------------ | ---------------------------------- |
-| Lesson player | Focus mode, segmented progress, sticky Check bar                   | Brilliant (web exercise)           |
-| Feedback      | Correct bar with "Why?"; incorrect with "Try again" / "See answer" | Brilliant                          |
-| Number input  | Keypad with a ratio key                                            | Duolingo math, Opal                |
-| Results       | Stat rows (XP, accuracy, time) and "Correct my mistakes"           | Uxcel Go, Babbel                   |
-| Streak        | Big serif number with a month calendar                             | Babbel, Speak                      |
-| Tools         | Input panel with quick-pick chips, large figures                   | Kraken, Uniswap, Coinbase Advanced |
-| Range grid    | Matrix with one-hue cells and a legend                             | Profound matrix view               |
-| Path map      | Level header and a bottom sheet for the selected lesson            | Brilliant course path              |
+| Screen        | Pattern borrowed                                                                        | Reference                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Lesson player | Focus mode, segmented progress, sticky Check bar                                        | Brilliant (web exercise)                                                                                      |
+| Feedback      | Correct bar with "Why?"; incorrect with "Try again" / "See answer"                      | Brilliant                                                                                                     |
+| Number input  | Keypad with a ratio key                                                                 | Duolingo math, Opal                                                                                           |
+| Results       | Stat rows (XP, accuracy, time) and "Correct my mistakes"                                | Uxcel Go, Babbel                                                                                              |
+| Streak        | Big serif number with a month calendar                                                  | Babbel, Speak                                                                                                 |
+| Tools         | Input panel with quick-pick chips, large figures                                        | Kraken, Uniswap, Coinbase Advanced                                                                            |
+| Range grid    | Matrix with one-hue cells and a legend                                                  | Profound matrix view                                                                                          |
+| Path map      | Level header and a bottom sheet for the selected lesson                                 | Brilliant course path                                                                                         |
+| Practice hub  | Review hero card (due / caught up / empty), drill tiles, weakest skills                 | Babbel Review (iOS + web), Speak Smart Review, Vocabulary challenges, Duolingo web practice, Etsy empty state |
+| Sprint        | Start screen with the record, timer track, 2×2 answers, "Time's up", score vs best      | Duolingo challenge flow, Nibble, Uxcel web quiz, Tripadvisor game, Quizlet and Acorns results                 |
+| Profile       | 2×2 stat tiles, streak band across days, XP chart with a goal line                      | Uxcel profile, Duolingo web profile, Speak streak calendar, Emergent, Ladder, Yazio, Commons                  |
+| Settings      | Theme previews, live preview, grouped rows ending in a danger zone, import/export cards | Deepstash, Better Stack, Amie, Mimo, Todoist, Plausible, Quizlet reset, Runna                                 |
+| Toasts        | Bottom-right status toast with title, detail and close                                  | n8n, Base44, Proton                                                                                           |
+| Combo grid    | The diagram is the centrepiece of the exercise                                          | Brilliant chart exercise                                                                                      |
+
+M5 added 37 screens and 2 flows to the collection (iOS and web for every screen); the main
+references carry a comment on Mobbin naming the pattern borrowed.
