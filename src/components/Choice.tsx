@@ -11,12 +11,14 @@ export function Choice({
   onSelect,
   disabled,
   children,
+  className,
 }: {
   index: number
   state?: ChoiceState
   onSelect?: () => void
   disabled?: boolean
   children: ReactNode
+  className?: string
 }) {
   return (
     <button
@@ -35,6 +37,7 @@ export function Choice({
         state === 'incorrect' && 'border-amber bg-amber-soft shadow-[0_0_0_1px_var(--c-amber)]',
         state === 'muted' && 'border-line bg-surface opacity-55',
         'disabled:cursor-default',
+        className,
       )}
     >
       <span

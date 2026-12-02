@@ -26,3 +26,9 @@ export function formatRatio(x: number): string {
 export function formatInt(value: number): string {
   return value.toLocaleString('en-US')
 }
+
+/** Milliseconds as m:ss, e.g. 223000 → "3:43". */
+export function formatDuration(ms: number): string {
+  const s = Math.round(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}

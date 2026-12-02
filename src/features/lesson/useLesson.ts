@@ -40,19 +40,24 @@ export function canSubmit(ex: Exercise, r: Response): boolean {
   return r.cards.length > 0
 }
 
+export interface SessionOptions {
+  /**
+   * Builds a fresh variant for a missed exercise, which comes back once at
+   * the end (up to MAX_RETRY_EXERCISES). Leave it out for no retries.
+   */
+  makeRetry?: (missed: Exercise) => Exercise
+}
+
 /**
- * The lesson state machine:
+ * The exercise-session state machine, shared by lessons and reviews:
  *   idle → check → correct            → continue
  *                → incorrect (1st)    → try again → idle
  *                                     → see solution → revealed → continue
  *                → incorrect (2nd)    → revealed → continue
- * A missed exercise comes back once at the end as a fresh variant.
  */
-export function useLesson(skill: Skill, level: number) {
-  const [seed] = useState(() => randomSeed())
-  const tier = tierFor(level)
-  const initial = useMemo(() => buildLesson(skill, level, seed), [skill, level, seed])
-  const [queue, setQueue] = useState<Exercise[]>(initial)
+export function useSession(initial: readonly Exercise[], options: SessionOptions = {}) {
+  const { makeRetry } = options
+  const [queue, setQueue] = useState<Exercise[]>(() => [...initial])
   const [index, setIndex] = useState(0)
   const [status, setStatus] = useState<FeedbackStatus>('idle')
   const [attempts, setAttempts] = useState(0)
@@ -68,12 +73,12 @@ export function useLesson(skill: Skill, level: number) {
   const record = useCallback(
     (result: ExerciseResult) => {
       setResults((rs) => [...rs, result])
-      if (result.missed && retriesAdded.current < MAX_RETRY_EXERCISES) {
+      if (makeRetry && result.missed && retriesAdded.current < MAX_RETRY_EXERCISES) {
         retriesAdded.current++
-        setQueue((q) => [...q, makeExercise(skill, randomSeed(), tier)])
+        setQueue((q) => [...q, makeRetry(result.exercise)])
       }
     },
-    [skill, tier],
+    [makeRetry],
   )
 
   const check = useCallback(() => {
@@ -112,29 +117,53 @@ export function useLesson(skill: Skill, level: number) {
     setWhyOpen(false)
   }, [])
 
-  const xp = results.reduce((s, r) => s + r.xp, 0)
-  const firstTry = results.filter((r) => r.firstTry).length
+  const elapsedMs = useCallback(() => Date.now() - startedAt, [startedAt])
 
-  return {
-    exercise,
-    index,
-    total: queue.length,
-    done,
-    status,
-    response,
-    setResponse,
-    whyOpen,
-    setWhyOpen,
-    check,
-    retry,
-    reveal,
-    next,
-    xp,
-    results,
-    accuracy: results.length ? firstTry / results.length : 0,
-    perfect: results.length > 0 && results.every((r) => r.firstTry),
-    elapsedMs: () => Date.now() - startedAt,
-  }
+  return useMemo(
+    () => ({
+      exercise,
+      index,
+      total: queue.length,
+      done,
+      status,
+      response,
+      setResponse,
+      whyOpen,
+      setWhyOpen,
+      check,
+      retry,
+      reveal,
+      next,
+      xp: results.reduce((s, r) => s + r.xp, 0),
+      results,
+      accuracy: results.length ? results.filter((r) => r.firstTry).length / results.length : 0,
+      perfect: results.length > 0 && results.every((r) => r.firstTry),
+      elapsedMs,
+    }),
+    [
+      exercise,
+      index,
+      queue.length,
+      done,
+      status,
+      response,
+      whyOpen,
+      check,
+      retry,
+      reveal,
+      next,
+      results,
+      elapsedMs,
+    ],
+  )
 }
 
-export type LessonState = ReturnType<typeof useLesson>
+export type SessionState = ReturnType<typeof useSession>
+
+/** A skill lesson: 8 exercises at the skill's tier, with missed ones coming back at the end. */
+export function useLesson(skill: Skill, level: number) {
+  const tier = tierFor(level)
+  const [initial] = useState(() => buildLesson(skill, level, randomSeed()))
+  const makeRetry = useCallback(() => makeExercise(skill, randomSeed(), tier), [skill, tier])
+  return useSession(initial, { makeRetry })
+}

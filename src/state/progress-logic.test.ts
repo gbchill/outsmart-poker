@@ -6,13 +6,18 @@ import {
   addDays,
   addMistake,
   completeLesson,
+  completeReview,
+  completeSprint,
   daysBetween,
   displayedStreak,
   dueReviews,
   extendStreak,
   gradeReview,
   initialProgress,
+  isActiveDay,
   localDate,
+  logActivity,
+  migrateProgress,
   xpToday,
 } from './progress-logic.ts'
 
@@ -129,5 +134,109 @@ describe('mistakes review (Leitner boxes)', () => {
     data = addMistake(data, item, '2026-05-03')
     expect(data.review).toHaveLength(1)
     expect(data.review[0]!.due).toBe('2026-05-04')
+  })
+})
+
+describe('practice sessions', () => {
+  const day = '2026-03-10'
+  const withMistakes = () => {
+    let d = initialProgress()
+    d = addMistake(d, { id: 'a:1:0', skillId: 'a', seed: 1, tier: 0 }, '2026-03-08')
+    d = addMistake(d, { id: 'b:2:0', skillId: 'b', seed: 2, tier: 0 }, '2026-03-08')
+    return d
+  }
+
+  it('logs practice without counting it as a lesson', () => {
+    const d = logActivity(initialProgress(), 12, day, 'practice')
+    expect(d.days).toEqual([{ date: day, xp: 12, lessons: 0, practice: 1 }])
+    expect(d.xp).toBe(12)
+    expect(d.streak.current).toBe(1)
+    expect(isActiveDay(d.days[0]!)).toBe(true)
+    expect(isActiveDay({ date: day, xp: 0, lessons: 0 })).toBe(false)
+  })
+
+  it('grades every reviewed item and keeps skill levels unchanged', () => {
+    const before = withMistakes()
+    const after = completeReview(
+      before,
+      [
+        { id: 'a:1:0', correct: true },
+        { id: 'b:2:0', correct: false },
+      ],
+      15,
+      day,
+    )
+    const a = after.review.find((r) => r.id === 'a:1:0')!
+    const b = after.review.find((r) => r.id === 'b:2:0')!
+    expect(a.box).toBe(2)
+    expect(a.due).toBe(addDays(day, 3))
+    expect(b.box).toBe(1)
+    expect(b.due).toBe(addDays(day, 1))
+    expect(after.skills).toEqual(before.skills)
+    expect(after.xp).toBe(15)
+    expect(after.days[0]!.practice).toBe(1)
+  })
+
+  it('tracks the sprint best and run count', () => {
+    let d = completeSprint(initialProgress(), { correct: 9, xp: 18 }, day)
+    d = completeSprint(d, { correct: 6, xp: 12 }, day)
+    expect(d.sprint).toEqual({ best: 9, runs: 2 })
+    expect(d.xp).toBe(30)
+    expect(xpToday(d, day)).toBe(30)
+    expect(d.days[0]!.practice).toBe(2)
+  })
+})
+
+describe('migration', () => {
+  it('upgrades a v1 save, keeping its data', () => {
+    const v1 = {
+      version: 1,
+      xp: 340,
+      dailyGoal: 100,
+      streak: { current: 3, best: 5, lastActiveDate: '2026-02-01' },
+      days: [{ date: '2026-02-01', xp: 60, lessons: 2 }],
+      skills: { 'count-outs': { level: 2, lessonsAtLevel: 1, attempts: 24, correct: 20 } },
+      review: [{ id: 'x:1:2', skillId: 'x', seed: 1, tier: 2, box: 2, due: '2026-02-04' }],
+      onboarded: true,
+    }
+    const v2 = migrateProgress(v1)
+    expect(v2.version).toBe(2)
+    expect(v2.sprint).toEqual({ best: 0, runs: 0 })
+    expect(v2.xp).toBe(340)
+    expect(v2.streak).toEqual(v1.streak)
+    expect(v2.days).toEqual(v1.days)
+    expect(v2.skills).toEqual(v1.skills)
+    expect(v2.review).toEqual(v1.review)
+    expect(v2.onboarded).toBe(true)
+  })
+
+  it('drops invalid fields instead of crashing', () => {
+    const bad = migrateProgress({
+      xp: 'lots',
+      dailyGoal: -5,
+      streak: { current: 'x' },
+      days: [{ date: 'yesterday', xp: 1, lessons: 1 }, 7],
+      skills: { ok: { level: 9 }, broken: 'nope' },
+      review: [{ id: 3 }],
+      onboarded: 'yes',
+    })
+    expect(bad.xp).toBe(0)
+    expect(bad.dailyGoal).toBe(50)
+    expect(bad.streak).toEqual({ current: 0, best: 0, lastActiveDate: null })
+    expect(bad.days).toEqual([])
+    expect(bad.skills).toEqual({ ok: { level: 5, lessonsAtLevel: 0, attempts: 0, correct: 0 } })
+    expect(bad.review).toEqual([])
+    expect(bad.onboarded).toBe(false)
+    expect(migrateProgress(null)).toEqual(initialProgress())
+    expect(migrateProgress([1, 2])).toEqual(initialProgress())
+  })
+
+  it('is a no-op on current data', () => {
+    const d = completeSprint(
+      completeLesson(initialProgress(), lesson(), '2026-01-01'),
+      { correct: 4, xp: 8 },
+      '2026-01-01',
+    )
+    expect(migrateProgress(d)).toEqual(d)
   })
 })

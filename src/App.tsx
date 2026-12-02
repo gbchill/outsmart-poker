@@ -17,6 +17,12 @@ const WelcomePage = lazy(() =>
 const PracticePage = lazy(() =>
   import('./features/practice/PracticePage.tsx').then((m) => ({ default: m.PracticePage })),
 )
+const ReviewPage = lazy(() =>
+  import('./features/practice/ReviewPage.tsx').then((m) => ({ default: m.ReviewPage })),
+)
+const SprintPage = lazy(() =>
+  import('./features/practice/SprintPage.tsx').then((m) => ({ default: m.SprintPage })),
+)
 const ToolsPage = lazy(() =>
   import('./features/tools/ToolsPage.tsx').then((m) => ({ default: m.ToolsPage })),
 )
@@ -67,6 +73,8 @@ const router = createBrowserRouter(
       ],
     },
     { path: 'lesson/:skillId', element: page(<LessonPage />) },
+    { path: 'practice/review', element: page(<ReviewPage />) },
+    { path: 'practice/sprint', element: page(<SprintPage />) },
     { path: 'welcome', element: page(<WelcomePage />) },
     ...(import.meta.env.DEV ? [{ path: 'styleguide', element: page(<Styleguide />) }] : []),
     { path: '*', element: <Navigate to="/learn" replace /> },

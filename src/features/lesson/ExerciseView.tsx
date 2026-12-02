@@ -23,12 +23,15 @@ const coarsePointer = () =>
 
 export function ExerciseView({
   exercise,
+  eyebrow,
   status,
   response,
   onResponse,
   showSolution,
 }: {
   exercise: Exercise
+  /** Small label above the question (reviews name the skill it came from). */
+  eyebrow?: string
   status: FeedbackStatus
   response: Response
   onResponse: (r: Response) => void
@@ -48,6 +51,11 @@ export function ExerciseView({
       className="flex flex-col gap-5"
     >
       <div>
+        {eyebrow ? (
+          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-amber-text">
+            {eyebrow}
+          </p>
+        ) : null}
         {exercise.context ? (
           <p className="mb-1.5 text-[15px] text-ink-2">{exercise.context}</p>
         ) : null}

@@ -10,7 +10,7 @@ import type { Skill, Unit } from '../../curriculum/types.ts'
 import { ALL_SKILLS, UNITS } from '../../curriculum/units.ts'
 import { cn } from '../../lib/cn.ts'
 import { useToday } from '../../lib/useToday.ts'
-import { addDays, dueReviews, xpToday } from '../../state/progress-logic.ts'
+import { addDays, dueReviews, isActiveDay, xpToday } from '../../state/progress-logic.ts'
 import { useProgress, useStreak } from '../../state/progress.ts'
 
 const ROW = 132
@@ -282,7 +282,7 @@ function StreakCard() {
   const days = useProgress((s) => s.days)
   const today = useToday()
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
-  const active = new Set(days.filter((d) => d.lessons > 0).map((d) => d.date))
+  const active = new Set(days.filter(isActiveDay).map((d) => d.date))
   return (
     <RailCard>
       <div className="flex items-center justify-between">
@@ -360,6 +360,11 @@ function ReviewCard() {
             ? `${due} ${due === 1 ? 'question is' : 'questions are'} ready for review.`
             : `${queued} queued. The first ones come back tomorrow.`}
       </p>
+      {due > 0 ? (
+        <Button asChild variant="secondary" size="sm" className="mt-3">
+          <Link to="/practice/review">Review now</Link>
+        </Button>
+      ) : null}
     </RailCard>
   )
 }
