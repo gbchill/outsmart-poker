@@ -7,6 +7,13 @@ import { suitColorClass } from './suit-colors.ts'
 const SUIT_ORDER = [3, 2, 1, 0] // spades, hearts, diamonds, clubs
 
 /**
+ * Number cards are named with the digit they show ("10 of spades"), so the name
+ * contains the visible label and voice control ("click 10") finds the button.
+ */
+const pickerName = (card: Card, rank: number, suit: number) =>
+  rank <= 8 ? `${rank + 2} of ${SUIT_NAMES[suit]}` : cardName(card)
+
+/**
  * The whole deck as a 4×13 grid. Used to tap every out, or to choose cards
  * in the calculators. Cards already on the table are shown but disabled.
  */
@@ -57,7 +64,7 @@ export function CardPicker({
                   disabled={isDead || readOnly}
                   aria-pressed={isSelected}
                   data-answer=""
-                  aria-label={`${cardName(card)}${isDead ? ', on the table' : ''}`}
+                  aria-label={`${pickerName(card, rank, suit)}${isDead ? ', on the table' : ''}`}
                   onClick={() => onToggle?.(card)}
                   className={cn(
                     'relative flex aspect-[5/7] min-w-0 flex-col items-center justify-center rounded-[5px] border text-[13px] font-semibold leading-none sm:text-sm',

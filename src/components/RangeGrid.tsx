@@ -160,7 +160,7 @@ export function RangeGrid({
                   {labels === 'pairs' && row !== col ? null : (
                     <>
                       {cls.length === 3 ? cls.slice(0, 2) : cls}
-                      <span className="hidden sm:inline">{cls.length === 3 ? cls[2] : ''}</span>
+                      <span>{cls.length === 3 ? cls[2] : ''}</span>
                     </>
                   )}
                 </button>

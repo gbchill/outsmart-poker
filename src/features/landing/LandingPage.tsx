@@ -24,6 +24,8 @@ import { ENGINE_FACTS } from './facts.ts'
 import { FIRST_LESSON, REPO_URL } from './links.ts'
 
 const WRAP = 'mx-auto w-full max-w-[1200px] px-4 sm:px-8'
+// Below-the-fold sections skip style and layout until they scroll near (a big win on phones).
+const OFFSCREEN = '[content-visibility:auto] [contain-intrinsic-size:auto_2400px]'
 const FIRST_SKILL = UNITS[0]!.skills[0]!
 const SKILL_COUNT = UNITS.reduce((n, u) => n + u.skills.length, 0)
 
@@ -148,7 +150,7 @@ export function LandingPage() {
         <section
           id="how-it-works"
           aria-labelledby="how-title"
-          className={cn(WRAP, 'scroll-mt-20 py-16 lg:py-28')}
+          className={cn(WRAP, 'scroll-mt-20 py-16 lg:py-28', OFFSCREEN)}
         >
           <p className="num text-[12px] font-medium uppercase tracking-[0.14em] text-ink-3">
             How it works
@@ -190,7 +192,10 @@ export function LandingPage() {
         </section>
 
         {/* Closing call to action */}
-        <section aria-labelledby="start-title" className="border-t border-line">
+        <section
+          aria-labelledby="start-title"
+          className="border-t border-line [content-visibility:auto] [contain-intrinsic-size:auto_420px]"
+        >
           <div className={cn(WRAP, 'flex flex-col items-center py-16 text-center lg:py-24')}>
             <h2
               id="start-title"
@@ -339,7 +344,7 @@ function PracticePreview() {
               key={days}
               className="flex flex-col items-center rounded-lg border border-line bg-raised px-1 py-3 sm:py-4"
             >
-              <span className="num text-[11px] text-ink-3">Box {i + 1}</span>
+              <span className="num text-[11px] text-ink-2">Box {i + 1}</span>
               <span className="num mt-1 text-[22px] font-semibold leading-none text-ink">
                 {days}
               </span>
@@ -375,7 +380,7 @@ function PracticePreview() {
                     : 'border-line text-ink-2',
                 )}
               >
-                <span className="text-[11px] font-medium text-ink-3">{i + 1}</span>
+                <span className="text-[11px] font-medium text-ink-2">{i + 1}</span>
                 {option}
                 {i === sample.answer ? (
                   <Check size={16} className="ml-auto" aria-label="correct answer" />

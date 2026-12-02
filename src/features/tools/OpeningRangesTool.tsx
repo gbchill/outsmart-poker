@@ -8,7 +8,8 @@ import {
   RFI,
   RFI_NOTATION,
   RFI_PERCENT,
-  SEAT_NAMES,
+  SEAT_ADJ,
+  SEAT_FROM,
   SEATS,
   firstSeatOpening,
   type Seat,
@@ -36,8 +37,8 @@ export function OpeningRangesTool() {
   const describe = (cls: string) => {
     const first = firstSeatOpening(cls)
     if (!range.has(cls))
-      return `${cls} · fold from the ${SEAT_NAMES[seat]}${first ? ` · opened from the ${SEAT_NAMES[first]}` : ''}`
-    return `${cls} · open from the ${SEAT_NAMES[seat]}${first && first !== seat ? ` · already from the ${SEAT_NAMES[first]}` : ''}`
+      return `${cls} · fold ${SEAT_FROM[seat]}${first ? ` · opened ${SEAT_FROM[first]}` : ''}`
+    return `${cls} · open ${SEAT_FROM[seat]}${first && first !== seat ? ` · already ${SEAT_FROM[first]}` : ''}`
   }
 
   const copy = async () => {
@@ -65,7 +66,7 @@ export function OpeningRangesTool() {
             options={SEATS.map((s) => ({ value: s, label: s }))}
           />
           <div>
-            <p className="text-[13px] text-ink-2">{capitalize(SEAT_NAMES[seat])} opens</p>
+            <p className="text-[13px] text-ink-2">Opened {SEAT_FROM[seat]}</p>
             <p className="mt-1 text-[48px] font-semibold leading-none tracking-[-0.03em]">
               {formatPercent(RFI_PERCENT[seat])}
             </p>
@@ -76,7 +77,7 @@ export function OpeningRangesTool() {
           </div>
           {base ? (
             <p className="text-[14px] leading-relaxed text-ink-2">
-              Everything the {SEAT_NAMES[base]} opens, plus{' '}
+              Everything opened {SEAT_FROM[base]}, plus{' '}
               <span className="font-semibold text-ink">{added} more hands</span>, shown lighter on
               the grid.
             </p>
@@ -110,13 +111,13 @@ export function OpeningRangesTool() {
         <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[15px] font-semibold">
-              {capitalize(SEAT_NAMES[seat])} opening range
+              {capitalize(SEAT_ADJ[seat])} opening range
             </h2>
             <div className="flex items-center gap-3 text-[12px] text-ink-3" aria-hidden>
               {base ? (
                 <>
                   <span className="flex items-center gap-1.5">
-                    <span className="size-3 rounded-[2px] bg-seq-5" /> From the {base}
+                    <span className="size-3 rounded-[2px] bg-seq-5" /> From {base}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="size-3 rounded-[2px] bg-seq-3" /> Added here
@@ -132,7 +133,7 @@ export function OpeningRangesTool() {
           <RangeGrid
             value={value}
             describe={describe}
-            label={`${SEAT_NAMES[seat]} opening range`}
+            label={`${capitalize(SEAT_ADJ[seat])} opening range`}
             hint="Hover a hand, or use the arrow keys, to see which seat first opens it."
           />
         </section>

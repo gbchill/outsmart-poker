@@ -29,6 +29,24 @@ export const SEAT_PHRASE: Record<Seat, string> = {
   SB: 'in the small blind',
 }
 
+/** Where an open comes from: "under the gun", "from the cutoff". */
+export const SEAT_FROM: Record<Seat, string> = {
+  UTG: 'under the gun',
+  HJ: 'from the hijack',
+  CO: 'from the cutoff',
+  BTN: 'from the button',
+  SB: 'from the small blind',
+}
+
+/** The seat as an adjective: "the under-the-gun range", "the button range". */
+export const SEAT_ADJ: Record<Seat, string> = {
+  UTG: 'under-the-gun',
+  HJ: 'hijack',
+  CO: 'cutoff',
+  BTN: 'button',
+  SB: 'small blind',
+}
+
 /** Players still to act behind each seat when it's folded to you (6-max). */
 export const PLAYERS_BEHIND: Record<Seat, number> = { UTG: 5, HJ: 4, CO: 3, BTN: 2, SB: 1 }
 

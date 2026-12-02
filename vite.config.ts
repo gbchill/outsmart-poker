@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { preloadPlugin } from './scripts/preload-plugin.ts'
 import { seoPages } from './scripts/seo-plugin.ts'
 
 // BASE_PATH is set by the GitHub Pages workflow (e.g. "/outsmart-poker/").
@@ -14,6 +15,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     seoPages(),
+    preloadPlugin(),
     VitePWA({
       // Ask before swapping in a new version, so a lesson is never reloaded mid-question.
       registerType: 'prompt',

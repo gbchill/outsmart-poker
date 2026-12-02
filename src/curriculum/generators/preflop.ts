@@ -13,7 +13,8 @@ import {
   PLAYERS_BEHIND,
   RFI,
   RFI_PERCENT,
-  SEAT_NAMES,
+  SEAT_ADJ,
+  SEAT_FROM,
   SEAT_PHRASE,
   SEATS,
   firstSeatOpening,
@@ -152,7 +153,7 @@ export const readingTheGrid: Generator = (rng, tier) => {
           text: 'Divide by every starting hand.',
           math: `${combos} ÷ 1,326 = ${pct(combos / 1326)}`,
         },
-        { text: `This is the baseline ${SEAT_NAMES[seat]} opening range.` },
+        { text: `This is the baseline ${SEAT_ADJ[seat]} opening range.` },
       ],
       answerLabel: pct(combos / 1326),
     }
@@ -251,7 +252,7 @@ export const rfiBySeat: Generator = (rng, tier) => {
       hint: 'The fewer players left to act behind you, the wider you can open.',
       solution: [
         {
-          text: `${cls} first appears in the ${SEAT_NAMES[first]} range, and every later seat opens it too.`,
+          text: `${cls} first appears in the ${SEAT_ADJ[first]} range, and every later seat opens it too.`,
         },
         {
           text: `Widths: UTG ${pct(RFI_PERCENT.UTG)}, HJ ${pct(RFI_PERCENT.HJ)}, CO ${pct(RFI_PERCENT.CO)}, BTN ${pct(RFI_PERCENT.BTN)}.`,
@@ -288,7 +289,7 @@ export const rfiBySeat: Generator = (rng, tier) => {
         text: raise
           ? `${cls} is in the range: raise.`
           : first
-            ? `${cls} is just outside it: fold. It's first an open from the ${SEAT_NAMES[first]}.`
+            ? `${cls} is just outside it: fold. It’s first an open ${SEAT_FROM[first]}.`
             : `${cls} isn't opened from any seat in this baseline: fold.`,
       },
     ],
