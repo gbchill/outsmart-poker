@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppShell } from './app/AppShell.tsx'
+import { Toaster } from './components/Toaster.tsx'
 import { applyTheme, useSettings } from './state/settings.ts'
 
 // Each page is its own chunk, so the first load only ships what it shows.
@@ -38,6 +39,9 @@ const OutsTool = lazy(() =>
 const RangesTool = lazy(() =>
   import('./features/tools/RangesTool.tsx').then((m) => ({ default: m.RangesTool })),
 )
+const SettingsPage = lazy(() =>
+  import('./features/profile/SettingsPage.tsx').then((m) => ({ default: m.SettingsPage })),
+)
 const ProfilePage = lazy(() =>
   import('./features/profile/ProfilePage.tsx').then((m) => ({ default: m.ProfilePage })),
 )
@@ -70,6 +74,7 @@ const router = createBrowserRouter(
         { path: 'tools/outs', element: page(<OutsTool />) },
         { path: 'tools/ranges', element: page(<RangesTool />) },
         { path: 'profile', element: page(<ProfilePage />) },
+        { path: 'profile/settings', element: page(<SettingsPage />) },
       ],
     },
     { path: 'lesson/:skillId', element: page(<LessonPage />) },
@@ -100,6 +105,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <ThemeSync />
       <RouterProvider router={router} />
+      <Toaster />
     </MotionConfig>
   )
 }

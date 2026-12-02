@@ -68,6 +68,8 @@
   --color-seq-ink-3: var(--c-seq-ink-3);
   --color-seq-ink-4: var(--c-seq-ink-4);
   --color-seq-ink-5: var(--c-seq-ink-5);
+  --color-xp-bar: var(--c-xp-bar);
+  --color-xp-bar-hover: var(--c-xp-bar-hover);
 
   --color-focus: var(--c-focus);
 

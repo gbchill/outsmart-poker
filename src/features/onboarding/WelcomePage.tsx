@@ -6,6 +6,7 @@ import { Button } from '../../components/Button.tsx'
 import { Logo } from '../../components/Logo.tsx'
 import { SegmentedProgress } from '../../components/Progress.tsx'
 import { UNITS } from '../../curriculum/units.ts'
+import { DAILY_GOALS } from '../../state/goals.ts'
 import { cn } from '../../lib/cn.ts'
 import { useProgress } from '../../state/progress.ts'
 
@@ -40,11 +41,7 @@ const LEVELS = [
   },
 ] as const
 
-const GOALS = [
-  { xp: 20, title: 'Casual', detail: 'About one lesson a day' },
-  { xp: 50, title: 'Regular', detail: 'Two or three lessons' },
-  { xp: 100, title: 'Serious', detail: 'Five lessons or more' },
-] as const
+const GOALS = DAILY_GOALS
 
 export function WelcomePage() {
   const navigate = useNavigate()

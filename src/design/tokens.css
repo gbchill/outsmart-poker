@@ -76,6 +76,10 @@
   --c-seq-ink-4: #04120b;
   --c-seq-ink-5: #04120b;
 
+  /* XP bars (rewards are gold). Validated on #12151a: L 0.48–0.70 band, ≥3:1 contrast. */
+  --c-xp-bar: #d28e05;
+  --c-xp-bar-hover: #e3a227;
+
   --c-focus: #7cc4ff;
   --c-shadow-card: 0 1px 0 rgb(0 0 0 / 0.35), 0 6px 16px -6px rgb(0 0 0 / 0.6);
   --c-shadow-pop: 0 12px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--c-line);
@@ -137,6 +141,10 @@
   --c-seq-ink-3: #000000;
   --c-seq-ink-4: #ffffff;
   --c-seq-ink-5: #ffffff;
+
+  /* XP bars, light step: ≥3:1 on #ffffff and #f6f7f9 (the brighter gold is only 2.4:1). */
+  --c-xp-bar: #b07a0c;
+  --c-xp-bar-hover: #c48a14;
 
   --c-focus: #1d6fd6;
   --c-shadow-card: 0 1px 0 rgb(16 24 40 / 0.06), 0 4px 12px -4px rgb(16 24 40 / 0.18);

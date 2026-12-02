@@ -1,5 +1,5 @@
 import { ChevronRight, X } from 'lucide-react'
-import { Popover, ToggleGroup } from 'radix-ui'
+import { Popover } from 'radix-ui'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { CardPicker } from '../../components/CardPicker.tsx'
@@ -73,37 +73,7 @@ export function UnitInput({
 }
 
 /** Quick-pick chips, like the 25/50/75/100% row on an order form. */
-export function Segmented<T extends string>({
-  value,
-  onChange,
-  options,
-  label,
-}: {
-  value: T | ''
-  onChange: (v: T) => void
-  options: { value: T; label: string }[]
-  label: string
-}) {
-  return (
-    <ToggleGroup.Root
-      type="single"
-      value={value}
-      onValueChange={(v) => v && onChange(v as T)}
-      aria-label={label}
-      className="grid grid-flow-col gap-1 rounded-md border border-line bg-raised p-1"
-    >
-      {options.map((o) => (
-        <ToggleGroup.Item
-          key={o.value}
-          value={o.value}
-          className="h-8 rounded-sm text-[14px] font-medium text-ink-2 transition-colors hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-[0_0_0_1px_var(--c-line-strong)]"
-        >
-          {o.label}
-        </ToggleGroup.Item>
-      ))}
-    </ToggleGroup.Root>
-  )
-}
+export { Segmented } from '../../components/Segmented.tsx'
 
 /**
  * A card slot you click to choose a card from the deck. Cards used

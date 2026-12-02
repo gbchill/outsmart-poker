@@ -11,7 +11,12 @@ import {
   type NodeState,
 } from '../../components/Chips.tsx'
 import { Choice } from '../../components/Choice.tsx'
+import { ActivityCalendar } from '../../components/ActivityCalendar.tsx'
 import { ComboMatrix } from '../../components/ComboMatrix.tsx'
+import { Switch } from '../../components/Switch.tsx'
+import { ThemePicker } from '../../components/ThemePreview.tsx'
+import { XpChart, XpTable } from '../../components/XpChart.tsx'
+import { toast } from '../../state/toasts.ts'
 import { FeedbackBar, type FeedbackStatus } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
 import { Logo } from '../../components/Logo.tsx'
@@ -50,6 +55,14 @@ const SERIES = [
 ]
 const SEQ = ['bg-seq-1', 'bg-seq-2', 'bg-seq-3', 'bg-seq-4', 'bg-seq-5']
 
+// Two weeks of made-up activity, only for showing the chart states here.
+const SAMPLE_XP = [40, 65, 0, 90, 55, 25, 0, 0, 70, 45, 60, 35, 80, 20]
+const SAMPLE_DAYS = SAMPLE_XP.map((xp, i) => {
+  const d = new Date(Date.UTC(2026, 10, 18 + i))
+  return { date: d.toISOString().slice(0, 10), xp, goalMet: xp >= 50 }
+})
+const SAMPLE_ACTIVE = new Set(SAMPLE_DAYS.filter((d) => d.xp > 0).map((d) => d.date))
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-line py-10">
@@ -64,6 +77,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function Styleguide() {
   const fourColor = useSettings((s) => s.fourColorDeck)
   const setFourColor = useSettings((s) => s.setFourColorDeck)
+  const theme = useSettings((s) => s.theme)
+  const setTheme = useSettings((s) => s.setTheme)
   const [picked, setPicked] = useState<Card[]>(parseCards('Ah 9h 3h'))
   const [status, setStatus] = useState<FeedbackStatus>('idle')
   const [pad, setPad] = useState('')
@@ -275,6 +290,55 @@ export default function Styleguide() {
                 )
               }
             />
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Charts">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <XpChart data={SAMPLE_DAYS} goal={50} />
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <ActivityCalendar active={SAMPLE_ACTIVE} today="2026-12-01" />
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-5 lg:col-span-2">
+            <XpTable data={SAMPLE_DAYS.slice(-5)} goal={50} />
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Settings controls">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ThemePicker value={theme} onChange={setTheme} />
+          <div className="flex flex-wrap items-center gap-4">
+            <Switch checked={fourColor} onCheckedChange={setFourColor} label="Four-colour deck" />
+            <Switch checked={false} onCheckedChange={() => {}} label="Off example" />
+            <Button
+              variant="secondary"
+              onClick={() =>
+                toast({
+                  tone: 'success',
+                  title: 'Progress exported',
+                  detail: 'outsmart-progress-2026-12-01.json',
+                })
+              }
+            >
+              Success toast
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                toast({
+                  tone: 'info',
+                  title: 'A new version of Outsmart is ready',
+                  action: { label: 'Reload', onClick: () => {} },
+                  duration: Infinity,
+                })
+              }
+            >
+              Update toast
+            </Button>
           </div>
         </div>
       </Section>

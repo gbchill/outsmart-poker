@@ -8,6 +8,7 @@ interface SettingsState {
   fourColorDeck: boolean
   setTheme: (theme: ThemePreference) => void
   setFourColorDeck: (on: boolean) => void
+  importSettings: (settings: { theme: ThemePreference; fourColorDeck: boolean }) => void
 }
 
 export const useSettings = create<SettingsState>()(
@@ -17,6 +18,7 @@ export const useSettings = create<SettingsState>()(
       fourColorDeck: true,
       setTheme: (theme) => set({ theme }),
       setFourColorDeck: (fourColorDeck) => set({ fourColorDeck }),
+      importSettings: ({ theme, fourColorDeck }) => set({ theme, fourColorDeck }),
     }),
     { name: 'outsmart:settings', version: 1 },
   ),
