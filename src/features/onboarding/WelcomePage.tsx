@@ -9,6 +9,7 @@ import { UNITS } from '../../curriculum/units.ts'
 import { DAILY_GOALS } from '../../state/goals.ts'
 import { cn } from '../../lib/cn.ts'
 import { useProgress } from '../../state/progress.ts'
+import { countEvent } from '../../lib/analytics.ts'
 
 const LEVELS = [
   {
@@ -59,6 +60,7 @@ export function WelcomePage() {
     testOut(skipped)
     setDailyGoal(goal ?? 50)
     setOnboarded()
+    countEvent('onboarding-completed', `Setup finished: ${chosen.title}`)
     navigate('/learn', { replace: true })
   }
 

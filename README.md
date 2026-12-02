@@ -67,7 +67,9 @@ flowchart LR
   SW["Service worker"] -.-> UI
 ```
 
-There is no backend. Lessons are generated in the browser from a seed, so any question
+There is no backend and no account: progress stays in your browser, and the only thing
+sent anywhere is an anonymous visit count ([GoatCounter](https://www.goatcounter.com), no
+cookies). Lessons are generated in the browser from a seed, so any question
 can be rebuilt from its id weeks later for review. The engine (`src/engine`) knows nothing
 about React and is shared with the Node scripts that build the push/fold charts. Details
 in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**; the design system and its rules are in

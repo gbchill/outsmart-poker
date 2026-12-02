@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { countEvent } from '../lib/analytics.ts'
 
 /** The non-standard event Chromium fires when the app can be installed. */
 interface BeforeInstallPromptEvent extends Event {
@@ -60,5 +61,6 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => {
     deferred = null
     useInstall.setState({ state: 'installed' })
+    countEvent('app-installed', 'App installed')
   })
 }

@@ -2,7 +2,9 @@
 
 Outsmart is a static single-page app: React 19, TypeScript, Vite and Tailwind v4.
 There is no server and no account. Lessons are generated in the browser, progress lives
-in `localStorage`, and a service worker makes the whole thing work offline. It deploys to
+in `localStorage`, and a service worker makes the whole thing work offline. The one thing
+sent anywhere is an anonymous visit count (`src/lib/analytics.ts`, GoatCounter: no
+cookies, published site only). It deploys to
 GitHub Pages as plain files.
 
 ```mermaid

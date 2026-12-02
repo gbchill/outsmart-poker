@@ -7,6 +7,7 @@ import { useProgress } from '../../state/progress.ts'
 import { LessonComplete, type LessonSummary } from './LessonComplete.tsx'
 import { SessionPlayer } from './SessionPlayer.tsx'
 import { useLesson } from './useLesson.ts'
+import { countEvent } from '../../lib/analytics.ts'
 
 export function LessonPage() {
   const { skillId = '' } = useParams()
@@ -62,6 +63,7 @@ function LessonRunner({
     const xp = lessonXp(lesson.xp, lesson.perfect)
     const correct = lesson.results.filter((r) => r.firstTry).length
     finishLesson({ skillId: skill.id, xp, correct, total: lesson.results.length })
+    countEvent(`lesson-completed/${skill.id}`, `Lesson completed: ${skill.title}`)
     for (const r of lesson.results) {
       if (r.missed)
         recordMistake({
@@ -79,7 +81,7 @@ function LessonRunner({
       missed: lesson.results.filter((r) => r.missed).length,
       levelBefore: level,
     })
-  }, [lesson, finishLesson, recordMistake, skill.id, level])
+  }, [lesson, finishLesson, recordMistake, skill.id, skill.title, level])
 
   if (summary) {
     return <LessonComplete skill={skill} summary={summary} onContinue={() => navigate('/learn')} />

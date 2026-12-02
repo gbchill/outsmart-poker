@@ -9,6 +9,7 @@ import { FIRST_LESSON } from './links.ts'
 import { DEMO_SKILL, DEMO_UNIT_NUMBER, demoHand } from './demo.ts'
 import type { Card } from '../../engine/cards.ts'
 import { cn } from '../../lib/cn.ts'
+import { countEvent } from '../../lib/analytics.ts'
 
 type Status = 'idle' | 'correct' | 'revealed'
 
@@ -32,6 +33,7 @@ export function DemoHand({ className }: { className?: string }) {
   const wrong = picked.filter((c) => !outs.includes(c))
 
   const check = () => {
+    countEvent('demo-hand-checked', 'Landing demo hand checked')
     setStatus(right.length === outs.length && wrong.length === 0 ? 'correct' : 'revealed')
   }
   const next = () => {

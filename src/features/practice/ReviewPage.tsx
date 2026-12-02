@@ -12,6 +12,7 @@ import { ResultsScreen, WeekStrip } from '../lesson/Results.tsx'
 import { SessionPlayer } from '../lesson/SessionPlayer.tsx'
 import { useSession } from '../lesson/useLesson.ts'
 import { REVIEW_SESSION, reviewQueue, usePruneUnplayableReviews } from './review.ts'
+import { countEvent } from '../../lib/analytics.ts'
 
 export function ReviewPage() {
   // A new navigation (e.g. "Review 4 more") starts a fresh session.
@@ -41,6 +42,7 @@ function ReviewSession() {
     const graded = session.results.map((r) => ({ id: r.exercise.id, correct: r.firstTry }))
     const xp = lessonXp(session.xp, session.perfect)
     finishReview(graded, xp)
+    countEvent('review-completed', 'Review completed')
     setSummary({
       xp,
       accuracy: session.accuracy,

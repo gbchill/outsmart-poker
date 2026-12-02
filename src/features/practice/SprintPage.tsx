@@ -17,6 +17,7 @@ import { SPRINT_XP_PER_CORRECT } from '../../state/progress-logic.ts'
 import { useProgress } from '../../state/progress.ts'
 import { ResultsScreen } from '../lesson/Results.tsx'
 import { LeaveDialog } from '../lesson/SessionPlayer.tsx'
+import { countEvent } from '../../lib/analytics.ts'
 
 const DURATION = 60_000
 const WARN_AT = 10_000
@@ -88,7 +89,10 @@ export function SprintPage() {
       const bestBefore = useProgress.getState().sprint.best
       // A run where nothing was answered doesn't count: no run, no XP, no streak day.
       const counted = answers.length > 0
-      if (counted) finishSprint({ correct, xp })
+      if (counted) {
+        finishSprint({ correct, xp })
+        countEvent('sprint-completed', 'Sprint completed')
+      }
       setResult({ answers, correct, xp, bestBefore, counted })
     },
     [finishSprint],

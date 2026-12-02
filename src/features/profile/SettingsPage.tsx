@@ -60,7 +60,8 @@ export function SettingsPage() {
         <ResetSection />
       </div>
       <p className="mt-10 text-center text-[13px] leading-relaxed text-ink-3">
-        Everything is stored only in this browser. No accounts, no tracking, no cookies.
+        Your progress is stored only in this browser. No accounts, no cookies: visits are counted
+        anonymously with GoatCounter, and nothing that identifies you is collected.
         <br />
         Outsmart is for learning. No real-money gambling.
       </p>
