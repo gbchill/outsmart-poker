@@ -29,3 +29,6 @@ Thumbs.db
 # Playwright
 test-results
 playwright-report
+
+# Session handoff notes (local only, never commit)
+handoff/
