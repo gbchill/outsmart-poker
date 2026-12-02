@@ -20,6 +20,18 @@ const PracticePage = lazy(() =>
 const ToolsPage = lazy(() =>
   import('./features/tools/ToolsPage.tsx').then((m) => ({ default: m.ToolsPage })),
 )
+const PotOddsTool = lazy(() =>
+  import('./features/tools/PotOddsTool.tsx').then((m) => ({ default: m.PotOddsTool })),
+)
+const EquityTool = lazy(() =>
+  import('./features/tools/EquityTool.tsx').then((m) => ({ default: m.EquityTool })),
+)
+const OutsTool = lazy(() =>
+  import('./features/tools/OutsTool.tsx').then((m) => ({ default: m.OutsTool })),
+)
+const RangesTool = lazy(() =>
+  import('./features/tools/RangesTool.tsx').then((m) => ({ default: m.RangesTool })),
+)
 const ProfilePage = lazy(() =>
   import('./features/profile/ProfilePage.tsx').then((m) => ({ default: m.ProfilePage })),
 )
@@ -47,6 +59,10 @@ const router = createBrowserRouter(
         { path: 'learn', element: page(<LearnPage />) },
         { path: 'practice', element: page(<PracticePage />) },
         { path: 'tools', element: page(<ToolsPage />) },
+        { path: 'tools/pot-odds', element: page(<PotOddsTool />) },
+        { path: 'tools/equity', element: page(<EquityTool />) },
+        { path: 'tools/outs', element: page(<OutsTool />) },
+        { path: 'tools/ranges', element: page(<RangesTool />) },
         { path: 'profile', element: page(<ProfilePage />) },
       ],
     },

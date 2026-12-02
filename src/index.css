@@ -63,6 +63,11 @@
   --color-seq-3: var(--c-seq-3);
   --color-seq-4: var(--c-seq-4);
   --color-seq-5: var(--c-seq-5);
+  --color-seq-ink-1: var(--c-seq-ink-1);
+  --color-seq-ink-2: var(--c-seq-ink-2);
+  --color-seq-ink-3: var(--c-seq-ink-3);
+  --color-seq-ink-4: var(--c-seq-ink-4);
+  --color-seq-ink-5: var(--c-seq-ink-5);
 
   --color-focus: var(--c-focus);
 

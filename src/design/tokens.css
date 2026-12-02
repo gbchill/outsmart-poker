@@ -69,6 +69,12 @@
   --c-seq-3: #2a9b69;
   --c-seq-4: #3dbb80;
   --c-seq-5: #6fd6a3;
+  /* Label ink on each ramp step (contrast-checked). */
+  --c-seq-ink-1: #e8eaed;
+  --c-seq-ink-2: #ffffff;
+  --c-seq-ink-3: #04120b;
+  --c-seq-ink-4: #04120b;
+  --c-seq-ink-5: #04120b;
 
   --c-focus: #7cc4ff;
   --c-shadow-card: 0 1px 0 rgb(0 0 0 / 0.35), 0 6px 16px -6px rgb(0 0 0 / 0.6);
@@ -126,6 +132,11 @@
   --c-seq-3: #2d8d63;
   --c-seq-4: #1b704c;
   --c-seq-5: #0f5438;
+  --c-seq-ink-1: #0b2a1c;
+  --c-seq-ink-2: #04120b;
+  --c-seq-ink-3: #000000;
+  --c-seq-ink-4: #ffffff;
+  --c-seq-ink-5: #ffffff;
 
   --c-focus: #1d6fd6;
   --c-shadow-card: 0 1px 0 rgb(16 24 40 / 0.06), 0 4px 12px -4px rgb(16 24 40 / 0.18);
