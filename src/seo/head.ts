@@ -6,7 +6,7 @@ export const OG_IMAGE = {
   file: 'og-image.png',
   width: 1200,
   height: 630,
-  alt: 'Outsmart: the math behind every call. A flush draw on a poker table, with its nine outs counted.',
+  alt: 'Outsmart: the math behind every call. A drawing hand on a poker table, with its outs counted and the equity a call needs.',
 }
 
 const esc = (text: string) =>

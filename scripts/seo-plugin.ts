@@ -26,7 +26,7 @@ export function seoPages(): Plugin {
     },
     transformIndexHtml(html) {
       if (!BLOCK.test(html)) throw new Error('index.html is missing the <!-- seo --> block')
-      return html.replace(BLOCK, headTags(HOME))
+      return html.replace(BLOCK, () => headTags(HOME))
     },
     generateBundle() {
       if (config.command !== 'build') return
@@ -43,13 +43,16 @@ export function seoPages(): Plugin {
       const outDir = path.resolve(config.root, config.build.outDir)
       const home = await readFile(path.join(outDir, 'index.html'), 'utf8')
       // Other pages don't need the landing page's modules preloaded.
-      const html = home.replace(HOME_ONLY, '')
+      const html = home.replace(HOME_ONLY, () => '')
       await writeFile(path.join(outDir, '404.html'), html)
       for (const page of PAGES) {
         if (page.path === HOME.path) continue
         const dir = path.join(outDir, ...page.path.split('/').filter(Boolean))
         await mkdir(dir, { recursive: true })
-        await writeFile(path.join(dir, 'index.html'), html.replace(BLOCK, headTags(page)))
+        await writeFile(
+          path.join(dir, 'index.html'),
+          html.replace(BLOCK, () => headTags(page)),
+        )
       }
     },
   }

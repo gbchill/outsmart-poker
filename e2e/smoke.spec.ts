@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 /** Clicks through the concept cards at the start of a lesson, if there are any. */
 async function skipConcepts(page: Page) {
+  // The lesson is a lazy chunk: wait for it before checking for concept cards.
+  await page.getByRole('button', { name: 'Leave lesson' }).waitFor()
   for (let i = 0; i < 6; i++) {
     const next = page.getByRole('button', { name: /^(Continue|Start practice)/ })
     if (!(await next.isVisible())) return

@@ -28,12 +28,6 @@ export const HOME: PageMeta = {
 export const PAGES: readonly PageMeta[] = [
   HOME,
   {
-    path: '/learn',
-    title: 'Course · Outsmart',
-    description:
-      'Ten units of poker math, from hand rankings and outs to pot odds, EV, combinatorics, opening ranges and push/fold. Short lessons with worked solutions.',
-  },
-  {
     path: '/practice',
     title: 'Practice · Outsmart',
     description:
@@ -85,6 +79,8 @@ export const PAGES: readonly PageMeta[] = [
 
 /** Tab titles for pages that aren't indexed (they are personal or mid-session). */
 const PRIVATE_TITLES: readonly [prefix: string, title: string][] = [
+  // The course map sends visitors without progress (crawlers too) to onboarding.
+  ['/learn', 'Course · Outsmart'],
   ['/lesson/', 'Lesson · Outsmart'],
   ['/practice/review', 'Review · Outsmart'],
   ['/practice/sprint', 'Sprint · Outsmart'],

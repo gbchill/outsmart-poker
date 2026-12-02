@@ -1,6 +1,6 @@
 import { ArrowRight, Check, RotateCcw, Timer } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { ThemeToggle } from '../../app/AppShell.tsx'
 import { Button } from '../../components/Button.tsx'
 import { Logo } from '../../components/Logo.tsx'
@@ -32,6 +32,8 @@ const SKILL_COUNT = UNITS.reduce((n, u) => n + u.skills.length, 0)
 /** The public front door at `/`: what Outsmart is, with a hand you can play right here. */
 export function LandingPage() {
   const onboarded = useProgress((s) => s.onboarded)
+  // Installed as an app, "/" should open the course (older installs start here).
+  if (onboarded && isStandalone()) return <Navigate to="/learn" replace />
   const primary = onboarded
     ? { to: '/learn', label: 'Continue learning' }
     : { to: FIRST_LESSON, label: 'Start lesson 1' }
@@ -251,6 +253,10 @@ export function LandingPage() {
       </footer>
     </div>
   )
+}
+
+function isStandalone(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches
 }
 
 function HeaderLink({ to, href, children }: { to?: string; href?: string; children: ReactNode }) {
