@@ -23,9 +23,10 @@ installs as an app.
   is eight questions dealt fresh from a seed, with a step-by-step solution for every one.
 - **Practice that adapts.** Questions you miss come back on a spaced schedule (1, 3, 7, 14,
   30 days), and a 60-second sprint drills pot odds against the clock.
-- **Calculators:** pot odds and EV, exact equity for any hands and board (in a Web
-  Worker), outs, a range and combo builder, opening ranges by seat, and push/fold charts
-  solved to equilibrium for every stack from 1 to 25 big blinds.
+- **Calculators and a chart:** a hand-rankings chart you can open from any lesson, pot odds
+  and EV, exact equity for any hands and board (in a Web Worker), outs, a range and combo
+  builder, opening ranges by seat, and push/fold charts solved to equilibrium for every
+  stack from 1 to 25 big blinds.
 - **Progress:** XP, levels, streaks, an activity calendar and per-skill accuracy, kept in
   your browser, with export and import.
 

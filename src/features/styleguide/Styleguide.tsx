@@ -14,6 +14,7 @@ import { Choice } from '../../components/Choice.tsx'
 import { ActivityCalendar } from '../../components/ActivityCalendar.tsx'
 import { ComboMatrix } from '../../components/ComboMatrix.tsx'
 import { GridCard } from '../../components/GridCard.tsx'
+import { HandRankingsList } from '../../components/HandRankings.tsx'
 import { SeatStrip } from '../../components/SeatStrip.tsx'
 import { StackSlider } from '../../components/StackSlider.tsx'
 import { chartGrid } from '../../curriculum/generators/pushfold.ts'
@@ -193,6 +194,17 @@ export default function Styleguide() {
           <PlayingCard card={parseCard('Ts')} size="xs" />
           <CardSlot size="md" />
           <CardBack size="sm" />
+        </div>
+      </Section>
+
+      <Section title="Hand rankings">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,390px)_minmax(0,1fr)]">
+          <div className="rounded-xl border border-line bg-surface px-5">
+            <HandRankingsList />
+          </div>
+          <div className="rounded-xl border border-line bg-surface px-6">
+            <HandRankingsList density="detailed" />
+          </div>
         </div>
       </Section>
 

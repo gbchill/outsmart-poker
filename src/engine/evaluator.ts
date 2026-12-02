@@ -29,6 +29,28 @@ export const CATEGORY_NAMES: Readonly<Record<Category, string>> = {
   8: 'Straight flush',
 }
 
+/** Every five-card hand: C(52, 5). */
+export const FIVE_CARD_HANDS = 2_598_960
+
+/**
+ * How many of those hands make each category. The rarer the hand, the higher
+ * it ranks; evaluator.test.ts counts them all and compares.
+ */
+export const FIVE_CARD_COUNTS: Readonly<Record<Category, number>> = {
+  0: 1_302_540,
+  1: 1_098_240,
+  2: 123_552,
+  3: 54_912,
+  4: 10_200,
+  5: 5_108,
+  6: 3_744,
+  7: 624,
+  8: 40, // four of them royal flushes
+}
+
+/** Different strengths a five-card hand can have, ties counted once. */
+export const DISTINCT_HAND_RANKS = 7_462
+
 /*
  * A hand value is one integer: `category << 20 | r1 << 16 | r2 << 12 | … | r5`.
  * The r-nibbles hold the ranks that break ties, most important first, so a

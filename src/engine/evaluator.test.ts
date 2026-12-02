@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { parseCards } from './cards.ts'
 import {
   Category,
+  DISTINCT_HAND_RANKS,
+  FIVE_CARD_COUNTS,
+  FIVE_CARD_HANDS,
   bestFive,
   categoryOf,
   describeHand,
@@ -51,6 +54,12 @@ describe('evaluate: exhaustive 5-card check', () => {
 
   it('produces exactly 7,462 distinct hand ranks', () => {
     expect(distinct.size).toBe(7462)
+  })
+
+  it('publishes those counts for the hand-rankings chart', () => {
+    expect(Object.values(FIVE_CARD_COUNTS)).toEqual(counts)
+    expect(FIVE_CARD_HANDS).toBe(counts.reduce((s, n) => s + n, 0))
+    expect(DISTINCT_HAND_RANKS).toBe(distinct.size)
   })
 })
 

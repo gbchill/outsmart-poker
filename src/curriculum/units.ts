@@ -40,6 +40,7 @@ export const UNITS: Unit[] = [
             ],
             table: { hero: c('Ah Kh'), board: c('Qh 7h 2h Jc 3d') },
             highlight: c('Ah Kh Qh 7h 2h'),
+            reference: 'hand-rankings',
           },
           {
             title: 'Ties go to the kickers',

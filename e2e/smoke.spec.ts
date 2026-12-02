@@ -46,6 +46,33 @@ test('lesson 1 starts straight from the landing page, no sign-up', async ({ page
   await expect(page).toHaveTitle('Lesson · Outsmart')
 })
 
+test('the hand-rankings chart opens over a lesson and closes without leaving it', async ({
+  page,
+}) => {
+  await page.goto('/lesson/hand-rankings')
+  await page.getByRole('button', { name: 'Leave lesson' }).waitFor()
+  const chart = page.getByRole('dialog', { name: 'Hand rankings' })
+
+  // From the first concept card.
+  await page.getByRole('button', { name: 'See all nine hands' }).click()
+  await expect(chart.getByRole('listitem')).toHaveCount(9)
+  await expect(chart.getByRole('heading', { name: 'Straight flush' })).toBeVisible()
+  // Esc closes the chart only: it must not also ask to leave the lesson.
+  await page.keyboard.press('Escape')
+  await expect(chart).toBeHidden()
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+
+  // From the header during a question, without touching the answer underneath.
+  await skipConcepts(page)
+  await page.getByRole('button', { name: 'Hand rankings' }).click()
+  await expect(chart.getByRole('heading', { name: 'High card' })).toBeVisible()
+  await page.keyboard.press('1')
+  await page.getByRole('button', { name: 'Close hand rankings' }).click()
+  await expect(chart).toBeHidden()
+  await expect(page.getByRole('button', { name: /^Check/ })).toBeDisabled()
+  await expect(page).toHaveURL(/\/lesson\/hand-rankings$/)
+})
+
 test('onboarding leads to the course map', async ({ page }) => {
   await page.goto('/learn')
   await expect(page).toHaveURL(/\/welcome$/)
@@ -75,6 +102,12 @@ test('deep links serve their own page, with a trailing slash too', async ({ page
   await expect(page).toHaveTitle('Heads-up push/fold charts (Nash) · Outsmart')
   await expect(page.getByRole('heading', { name: 'Push/fold charts' })).toBeVisible()
   await expect(page.getByText('58.6%')).toBeVisible()
+
+  await page.goto('/tools/hand-rankings/')
+  await expect(page).toHaveTitle('Poker hand rankings chart · Outsmart')
+  await expect(page.getByRole('heading', { name: 'Hand rankings', level: 1 })).toBeVisible()
+  await expect(page.getByRole('listitem')).toHaveCount(9)
+  await expect(page.getByText('1 in 64,974').filter({ visible: true }).first()).toBeVisible()
 })
 
 test.describe('offline', () => {

@@ -88,6 +88,8 @@
 
   --c-focus: #7cc4ff;
   --c-shadow-card: 0 1px 0 rgb(0 0 0 / 0.35), 0 6px 16px -6px rgb(0 0 0 / 0.6);
+  /* A kicker in the hand-rankings chart: faded, but its rank stays readable on this surface. */
+  --c-kicker-opacity: 0.4;
   --c-shadow-pop: 0 12px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--c-line);
 
   --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -159,5 +161,6 @@
 
   --c-focus: #1d6fd6;
   --c-shadow-card: 0 1px 0 rgb(16 24 40 / 0.06), 0 4px 12px -4px rgb(16 24 40 / 0.18);
+  --c-kicker-opacity: 0.55;
   --c-shadow-pop: 0 16px 40px -16px rgb(16 24 40 / 0.3), 0 0 0 1px var(--c-line);
 }

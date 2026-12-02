@@ -40,6 +40,12 @@ export const PAGES: readonly PageMeta[] = [
       'Free poker math calculators: pot odds and EV, exact equity, outs, range combos, 6-max opening ranges and heads-up push/fold charts.',
   },
   {
+    path: '/tools/hand-rankings',
+    title: 'Poker hand rankings chart · Outsmart',
+    description:
+      'Every poker hand from straight flush to high card, strongest first: the rule in a sentence, an example of each, and how often five cards make it.',
+  },
+  {
     path: '/tools/pot-odds',
     title: 'Pot odds and EV calculator · Outsmart',
     description:

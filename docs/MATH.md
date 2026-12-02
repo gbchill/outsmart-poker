@@ -34,6 +34,12 @@ always a better hand, and equal numbers are exact ties, so comparing hands is pl
 integer comparison. Straights come from a 13-bit rank mask; the wheel (A-2-3-4-5) is a
 five-high straight.
 
+The order of the categories is the order of rarity in five cards: of the 2,598,960
+five-card hands, 1,098,240 are a pair (1 in 2.4) and 40 are a straight flush (1 in
+64,974). The hand-rankings chart shows these figures from `FIVE_CARD_COUNTS`, which the
+evaluator test proves by counting every hand, and each example hand on the chart is
+checked against the evaluator ([`hand-rankings.ts`](../src/curriculum/data/hand-rankings.ts)).
+
 ## Outs
 
 An **out** is an unseen card that takes your hand to the target (a flush, a straight…)

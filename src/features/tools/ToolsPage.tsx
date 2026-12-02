@@ -1,7 +1,21 @@
-import { ArrowUpRight, Armchair, Grid3x3, Layers, Percent, Scale, Zap } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Armchair,
+  Grid3x3,
+  Layers,
+  ListOrdered,
+  Percent,
+  Scale,
+  Zap,
+} from 'lucide-react'
+import { PlayingCard } from '../../components/PlayingCard.tsx'
+import { HAND_RANKINGS } from '../../curriculum/data/hand-rankings.ts'
 import { RFI_PERCENT } from '../../curriculum/data/rfi-ranges.ts'
+import type { Card } from '../../engine/cards.ts'
+import { DISTINCT_HAND_RANKS } from '../../engine/evaluator.ts'
 import { chartSummary } from '../../engine/pushfoldCharts.ts'
-import { formatPercent } from '../../lib/format.ts'
+import { cn } from '../../lib/cn.ts'
+import { formatInt, formatPercent } from '../../lib/format.ts'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Page } from '../../app/AppShell.tsx'
@@ -13,7 +27,18 @@ const TOOLS: {
   icon: LucideIcon
   figure: string
   caption: string
+  /** A full-width card with example cards beside the text (the reference, above the calculators). */
+  cards?: readonly Card[]
 }[] = [
+  {
+    to: '/tools/hand-rankings',
+    title: 'Hand rankings',
+    description: 'Every kind of hand from straight flush to high card, with an example of each.',
+    icon: ListOrdered,
+    figure: formatInt(DISTINCT_HAND_RANKS),
+    caption: 'different hand strengths, in nine kinds',
+    cards: HAND_RANKINGS[0]!.example,
+  },
   {
     to: '/tools/pot-odds',
     title: 'Pot odds & EV',
@@ -69,14 +94,17 @@ export function ToolsPage() {
     <Page
       width="lg"
       title="Tools"
-      description="Calculators for working through a hand. They run on the same engine as the lessons."
+      description="A hand-rankings chart and calculators for working through a hand. They run on the same engine as the lessons."
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {TOOLS.map((t) => (
           <Link
             key={t.to}
             to={t.to}
-            className="group flex flex-col justify-between gap-8 rounded-xl border border-line bg-surface p-6 transition-[border-color,background-color] hover:border-line-strong hover:bg-raised"
+            className={cn(
+              'group flex flex-col justify-between gap-8 rounded-xl border border-line bg-surface p-6 transition-[border-color,background-color] hover:border-line-strong hover:bg-raised',
+              t.cards && 'sm:col-span-2',
+            )}
           >
             <div className="flex items-start justify-between gap-4">
               <span className="grid size-10 place-items-center rounded-lg bg-raised text-ink-2 transition-colors group-hover:bg-surface group-hover:text-ink">
@@ -87,13 +115,22 @@ export function ToolsPage() {
                 className="text-ink-3 transition-colors group-hover:text-ink"
               />
             </div>
-            <div>
-              <p className="num text-[40px] font-semibold leading-none tracking-[-0.03em]">
-                {t.figure}
-              </p>
-              <p className="mt-1 text-[12px] text-ink-3">{t.caption}</p>
-              <h2 className="mt-5 text-[17px] font-semibold">{t.title}</h2>
-              <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{t.description}</p>
+            <div className="flex items-end justify-between gap-8">
+              <div>
+                <p className="num text-[40px] font-semibold leading-none tracking-[-0.03em]">
+                  {t.figure}
+                </p>
+                <p className="mt-1 text-[12px] text-ink-3">{t.caption}</p>
+                <h2 className="mt-5 text-[17px] font-semibold">{t.title}</h2>
+                <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{t.description}</p>
+              </div>
+              {t.cards ? (
+                <div className="hidden shrink-0 gap-2 md:flex" aria-hidden>
+                  {t.cards.map((card) => (
+                    <PlayingCard key={card} card={card} size="md" />
+                  ))}
+                </div>
+              ) : null}
             </div>
           </Link>
         ))}

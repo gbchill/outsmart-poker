@@ -33,6 +33,9 @@ const SprintPage = lazy(() =>
 const ToolsPage = lazy(() =>
   import('./features/tools/ToolsPage.tsx').then((m) => ({ default: m.ToolsPage })),
 )
+const HandRankingsPage = lazy(() =>
+  import('./features/tools/HandRankingsPage.tsx').then((m) => ({ default: m.HandRankingsPage })),
+)
 const PotOddsTool = lazy(() =>
   import('./features/tools/PotOddsTool.tsx').then((m) => ({ default: m.PotOddsTool })),
 )
@@ -85,6 +88,7 @@ const router = createBrowserRouter(
             { path: 'learn', element: page(<LearnPage />) },
             { path: 'practice', element: page(<PracticePage />) },
             { path: 'tools', element: page(<ToolsPage />) },
+            { path: 'tools/hand-rankings', element: page(<HandRankingsPage />) },
             { path: 'tools/pot-odds', element: page(<PotOddsTool />) },
             { path: 'tools/equity', element: page(<EquityTool />) },
             { path: 'tools/outs', element: page(<OutsTool />) },

@@ -122,6 +122,8 @@ export interface ConceptCard {
   combos?: ComboVisual
   grid?: GridVisual
   formula?: string
+  /** A reference chart the card offers to open. */
+  reference?: 'hand-rankings'
 }
 
 export interface Skill {

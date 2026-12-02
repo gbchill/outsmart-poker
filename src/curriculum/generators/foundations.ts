@@ -7,6 +7,7 @@ import {
   evaluate,
 } from '../../engine/evaluator.ts'
 import type { Rng } from '../../engine/rng.ts'
+import { WHAT_IT_IS } from '../data/hand-rankings.ts'
 import { Dealer, retry } from '../dealer.ts'
 import { pct, plural, rankPlural, streetName, suitName } from '../text.ts'
 import type { Generator, SolutionStep } from '../types.ts'
@@ -131,18 +132,6 @@ export const handRankings: Generator = (rng, tier) => {
     solution: [{ text: `You: ${hd}.` }, { text: `Villain: ${vd}.` }, why],
     answerLabel: ['You win', 'Villain wins', 'Split pot'][answer]!,
   }
-}
-
-const WHAT_IT_IS: Record<Category, string> = {
-  0: 'No pair, no five in a row and no five of one suit, so only the highest card counts.',
-  1: 'Two cards of the same rank.',
-  2: 'Two different pairs, plus a kicker.',
-  3: 'Three cards of the same rank.',
-  4: 'Five ranks in a row. The ace can also play low: A-2-3-4-5.',
-  5: 'Five cards of one suit, not in a row.',
-  6: 'Three of one rank plus a pair of another.',
-  7: 'All four cards of one rank.',
-  8: 'Five in a row, all of one suit.',
 }
 
 function rankingReminder(category: Category): SolutionStep[] {

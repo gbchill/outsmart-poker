@@ -1,10 +1,11 @@
-import { X } from 'lucide-react'
+import { ListOrdered, X } from 'lucide-react'
 import { AlertDialog } from 'radix-ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '../../components/Button.tsx'
 import { ChipGlyph } from '../../components/Chips.tsx'
 import { ComboMatrix } from '../../components/ComboMatrix.tsx'
 import { GridCard } from '../../components/GridCard.tsx'
+import { HandRankingsSheet } from '../../components/HandRankings.tsx'
 import { FeedbackBar } from '../../components/FeedbackBar.tsx'
 import { FeltTable } from '../../components/FeltTable.tsx'
 import { SegmentedProgress } from '../../components/Progress.tsx'
@@ -51,6 +52,8 @@ export function SessionPlayer({
 }) {
   const [conceptIndex, setConceptIndex] = useState(0)
   const [quitOpen, setQuitOpen] = useState(false)
+  // The hand-rankings chart is a reference: opening it records nothing.
+  const [rankingsOpen, setRankingsOpen] = useState(false)
 
   const concept = intro?.cards[conceptIndex]
   const exercise = session.exercise
@@ -71,7 +74,11 @@ export function SessionPlayer({
   // Keyboard: Enter = primary action, 1–9 = pick an answer, Esc = leave.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (quitOpen) return
+      // A dialog on top owns the keyboard: Enter and 1–9 stay with it. The Esc that
+      // closes one arrives here already handled (Radix prevents its default), after
+      // this listener has been re-registered with the dialog closed, so the flags
+      // alone wouldn't stop it from opening "Leave?" in the same key press.
+      if (e.defaultPrevented || quitOpen || rankingsOpen) return
       if (e.key === 'Escape') {
         e.preventDefault()
         setQuitOpen(true)
@@ -97,7 +104,7 @@ export function SessionPlayer({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [quitOpen, primaryAction, concept, exercise, session])
+  }, [quitOpen, rankingsOpen, primaryAction, concept, exercise, session])
 
   const progressDone = concept
     ? 0
@@ -116,6 +123,15 @@ export function SessionPlayer({
             <X size={20} />
           </button>
           <SegmentedProgress total={session.total} done={progressDone} className="flex-1" />
+          <button
+            type="button"
+            onClick={() => setRankingsOpen(true)}
+            title="Hand rankings"
+            className="relative -mx-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-ink-2 transition-colors before:absolute before:-inset-1 hover:bg-hover hover:text-ink"
+          >
+            <ListOrdered size={20} aria-hidden />
+            <span className="sr-only text-[13px] font-medium sm:not-sr-only">Hand rankings</span>
+          </button>
           <span
             className="flex shrink-0 items-center gap-1.5"
             aria-label={`${session.xp} XP this session`}
@@ -128,7 +144,12 @@ export function SessionPlayer({
 
       <main className="mx-auto w-full max-w-[720px] flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
         {concept && intro ? (
-          <ConceptView key={conceptIndex} eyebrow={intro.eyebrow} card={concept} />
+          <ConceptView
+            key={conceptIndex}
+            eyebrow={intro.eyebrow}
+            card={concept}
+            onReference={() => setRankingsOpen(true)}
+          />
         ) : exercise ? (
           <div className="flex flex-col gap-6">
             <ExerciseView
@@ -185,12 +206,22 @@ export function SessionPlayer({
       </div>
 
       <LeaveDialog open={quitOpen} onOpenChange={setQuitOpen} onLeave={onLeave} copy={leave} />
+      <HandRankingsSheet open={rankingsOpen} onOpenChange={setRankingsOpen} />
     </div>
   )
 }
 
-function ConceptView({ eyebrow, card }: { eyebrow: string; card: ConceptCard }) {
-  const { title, body, formula, table, highlight, combos, grid } = card
+function ConceptView({
+  eyebrow,
+  card,
+  onReference,
+}: {
+  eyebrow: string
+  card: ConceptCard
+  /** Opens the reference a card points to (the hand-rankings chart). */
+  onReference: () => void
+}) {
+  const { title, body, formula, table, highlight, combos, grid, reference } = card
   return (
     <article className="flex flex-col gap-5">
       <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-brand-text">
@@ -223,6 +254,17 @@ function ConceptView({ eyebrow, card }: { eyebrow: string; card: ConceptCard }) 
         <p className="num whitespace-pre-wrap rounded-lg border border-line bg-surface px-4 py-3 text-[15px] text-ink">
           {formula}
         </p>
+      ) : null}
+      {reference === 'hand-rankings' ? (
+        <div className="flex flex-col items-start gap-2">
+          <Button variant="secondary" onClick={onReference}>
+            <ListOrdered size={16} aria-hidden />
+            See all nine hands
+          </Button>
+          <p className="text-[13px] text-ink-2">
+            The same chart is at the top of every lesson, whenever you need it.
+          </p>
+        </div>
       ) : null}
     </article>
   )
