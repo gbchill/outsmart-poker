@@ -37,11 +37,17 @@ function oddsSpot(rng: Rng, tier: number): OddsSpot {
   }
 }
 
+/** How far the plain shortcut may sit above the exact chance before a solution corrects it. */
+export const RULE_GAP = 0.03
+
 /** Unit 3 · Rule of 2 and 4. */
 export const ruleOf2And4Gen: Generator = (rng, tier) => {
   const s = oddsSpot(rng, tier)
   const estimate = ruleOf2And4(s.outs, s.cards)
   const exact = hitProbability(s.outs, s.unseen, s.cards)
+  // With many outs and two cards to come, ×4 counts the "hit twice" runouts
+  // double and runs high. Past this gap the shortcut needs its correction.
+  const runsHigh = s.cards === 2 && s.outs > 8 && estimate - exact > RULE_GAP
   const tellOuts = tier <= 2
   return {
     kind: 'numeric',
@@ -64,9 +70,14 @@ export const ruleOf2And4Gen: Generator = (rng, tier) => {
             : 'Two cards to come, so multiply by 4.',
         math: `${s.outs} × ${s.cards === 1 ? 2 : 4} = ${pct(estimate, 0)}`,
       },
-      {
-        text: `The exact answer is ${pct(exact)}: the shortcut is close enough to decide at the table.`,
-      },
+      runsHigh
+        ? {
+            text: `The exact answer is ${pct(exact)}, so ×4 runs high here. Above 8 outs, subtract the extra outs to correct it.`,
+            math: `${pct(estimate, 0)} − (${s.outs} − 8) = ${pct(ruleOf2And4(s.outs, 2, true), 0)}`,
+          }
+        : {
+            text: `The exact answer is ${pct(exact)}: the shortcut is close enough to decide at the table.`,
+          },
     ],
     answerLabel: `About ${pct(estimate, 0)}`,
   }

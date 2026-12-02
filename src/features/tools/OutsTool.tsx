@@ -10,7 +10,7 @@ import {
   evaluate,
 } from '../../engine/evaluator.ts'
 import { hitProbability, ruleOf2And4 } from '../../engine/odds.ts'
-import { drawOuts, trueOuts } from '../../engine/outs.ts'
+import { aheadByRiver, drawOuts, trueOuts } from '../../engine/outs.ts'
 import { cn } from '../../lib/cn.ts'
 import { formatPercent } from '../../lib/format.ts'
 import { CardSlotButton, Panel, ToolHeader } from './parts.tsx'
@@ -40,7 +40,6 @@ export function OutsTool() {
   const boardCards = known(board)
   const villainCards = known(villain)
   const used = [...heroCards, ...boardCards, ...villainCards]
-  const withVillain = villainCards.length === 2
   const cardsToCome = boardCards.length === 3 ? 2 : 1
 
   const analysis = useMemo(() => {
@@ -49,11 +48,14 @@ export function OutsTool() {
     const v = villain.filter((x): x is Card => x !== null)
     if (h.length !== 2 || (b.length !== 3 && b.length !== 4)) return null
     const current = categoryOf(evaluate([...h, ...b]))
+    // Villain's cards can't come, so they are neither outs nor part of the deck.
     const rows = TARGETS.filter((t) => t > current)
-      .map((target) => ({ target, outs: drawOuts(h, b, target).outs }))
+      .map((target) => ({ target, ...drawOuts(h, b, target, v) }))
       .filter((r) => r.outs.length > 0)
-    const truth = v.length === 2 ? trueOuts(h, v, b) : null
-    return { current, rows, truth, unseen: 52 - 2 - b.length }
+    // Against a known hand the river figure is counted over every runout:
+    // villain can redraw, and hero can get there with two running cards.
+    const truth = v.length === 2 ? { ...trueOuts(h, v, b), byRiver: aheadByRiver(h, v, b) } : null
+    return { current, rows, truth }
   }, [hero, board, villain])
 
   const shown =
@@ -121,7 +123,8 @@ export function OutsTool() {
               ))}
             </div>
             <p className="mt-3 text-[13px] text-ink-2">
-              Add it to see which outs actually win, and which are dirty.
+              Add it to see which outs put you ahead, which are dirty, and your exact chance to win
+              by the river.
             </p>
           </Panel>
         </div>
@@ -154,10 +157,11 @@ export function OutsTool() {
                 <tbody className="num">
                   {analysis.truth ? (
                     <OutsRow
-                      label="Win vs villain"
+                      label="Ahead of villain"
                       outs={analysis.truth.winning.length}
-                      unseen={analysis.unseen - 2}
+                      unseen={analysis.truth.unseen}
                       cards={cardsToCome}
+                      exactByRiver={analysis.truth.byRiver.win}
                       active={selected === 'true'}
                       onSelect={() => setSelected('true')}
                     />
@@ -167,7 +171,7 @@ export function OutsTool() {
                       key={r.target}
                       label={`${CATEGORY_NAMES[r.target]} or better`}
                       outs={r.outs.length}
-                      unseen={analysis.unseen - (withVillain ? 2 : 0)}
+                      unseen={r.unseen}
                       cards={cardsToCome}
                       active={selected === r.target}
                       onSelect={() => setSelected(r.target)}
@@ -204,6 +208,7 @@ function OutsRow({
   outs,
   unseen,
   cards,
+  exactByRiver,
   active,
   onSelect,
 }: {
@@ -211,6 +216,8 @@ function OutsRow({
   outs: number
   unseen: number
   cards: 1 | 2
+  /** The river figure counted over every runout, in place of the outs formula. */
+  exactByRiver?: number
   active: boolean
   onSelect: () => void
 }) {
@@ -236,9 +243,11 @@ function OutsRow({
       </td>
       {cards === 2 ? (
         <td className="py-2.5 pr-2 text-right">
-          {formatPercent(hitProbability(outs, unseen, 2))}
+          {formatPercent(exactByRiver ?? hitProbability(outs, unseen, 2))}
           <span className="block text-[11px] text-ink-3">
-            ≈ {formatPercent(ruleOf2And4(outs, 2), 0)}
+            {exactByRiver === undefined
+              ? `≈ ${formatPercent(ruleOf2And4(outs, 2), 0)}`
+              : 'every runout'}
           </span>
         </td>
       ) : null}

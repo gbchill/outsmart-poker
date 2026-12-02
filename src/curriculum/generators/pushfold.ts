@@ -56,15 +56,18 @@ export const whyPushFold: Generator = (rng, tier) => {
   }
 
   if (mode === 'raise-then-shove') {
-    const need = (stack - 2.5) / (2 * stack)
+    // Only at 6–12bb: deeper than that a raise is a small part of the stack
+    // and raising then folding is normal play, so the lesson wouldn't hold.
+    const short = 6 + ((stack - 6) % 7)
+    const need = (short - 2.5) / (2 * short)
     return {
       kind: 'numeric',
-      context: `Heads-up, ${bb(stack)} stacks. You raise to 2.5bb from the small blind and the big blind moves all-in.`,
+      context: `Heads-up, ${bb(short)} stacks. You raise to 2.5bb from the small blind and the big blind moves all-in.`,
       prompt: 'How much **equity** do you need to call?',
       table: {
         villain: 'hidden',
         villainLabel: 'BB · all-in',
-        villainBet: stack,
+        villainBet: short,
         heroBet: 2.5,
         unit: 'bb',
         slots: 0,
@@ -75,11 +78,11 @@ export const whyPushFold: Generator = (rng, tier) => {
       hint: 'Your 2.5bb is already in the pot. Divide what’s left to call by the final pot.',
       solution: [
         {
-          text: `You call the rest of your stack: ${bb(stack - 2.5)} more, for a ${bb(2 * stack)} pot.`,
-          math: `${bb(stack - 2.5)} ÷ ${bb(2 * stack)} = ${pct(need)}`,
+          text: `You call the rest of your stack: ${bb(short - 2.5)} more, for a ${bb(2 * short)} pot.`,
+          math: `${bb(short - 2.5)} ÷ ${bb(2 * short)} = ${pct(need)}`,
         },
         {
-          text: `Folding now throws away ${pct(2.5 / stack)} of your stack, and calling needs only ${pct(need)}. That's why short stacks shove instead of raising: the raise already commits you.`,
+          text: `Folding now throws away ${pct(2.5 / short)} of your stack, and calling needs only ${pct(need)}. That's why short stacks shove instead of raising: the raise already commits you.`,
         },
       ],
       answerLabel: pct(need),
@@ -211,7 +214,7 @@ function chartSkill(side: Side): Generator {
             : `${cls} is a fold here. The chart ${verb}s it only at ${where}.`,
         },
         {
-          text: 'These ranges are an equilibrium: an opponent who knew them exactly still couldn’t profit against them.',
+          text: 'These ranges are an equilibrium: an opponent who knew them exactly still couldn’t gain anything by changing their own strategy.',
         },
       ],
       answerLabel: play ? `${action} (${cls} at ${bb(stack)})` : `Fold (${cls} at ${bb(stack)})`,

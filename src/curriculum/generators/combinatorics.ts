@@ -17,7 +17,6 @@ import {
 import type { Rng } from '../../engine/rng.ts'
 import { Dealer, maxSuitCount, retry } from '../dealer.ts'
 import {
-  aMoney,
   cardsText,
   money,
   numberWord,
@@ -658,7 +657,7 @@ export const valueBluffCombosGen: Generator = (rng, tier) => {
         math: `${bluffCount} ÷ ${valueCount + bluffCount} = ${pct(share)}`,
       },
       {
-        text: `The price: ${money(bet)} to win ${aMoney(pot + 2 * bet)} pot.`,
+        text: `The price: ${money(bet)} into a final pot of ${money(pot + 2 * bet)}.`,
         math: `${money(bet)} ÷ ${money(pot + 2 * bet)} = ${pct(req)}`,
       },
       { text: call ? `${pct(share)} > ${pct(req)}: call.` : `${pct(share)} < ${pct(req)}: fold.` },

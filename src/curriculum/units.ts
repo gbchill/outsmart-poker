@@ -166,6 +166,7 @@ export const UNITS: Unit[] = [
             body: [
               'With one card to come, multiply your outs by 2. With two cards to come, multiply by 4.',
               'Only use ×4 on the flop when you’re all-in. If there’s more betting on the turn, you’re only paying to see one card.',
+              'With more than 8 outs, ×4 runs high: 15 outs is really 54%, not 60%. Subtract the outs above 8 to correct it.',
             ],
             formula: '9 outs: one card ≈ 18%, two cards ≈ 36%',
           },
@@ -524,8 +525,9 @@ export const UNITS: Unit[] = [
           {
             title: 'Defend enough',
             body: [
-              'If you fold too often, villain profits by betting any two cards. The minimum defense frequency (MDF) is the share of your range that must continue.',
+              'If you fold too often, villain profits by betting any two cards. The minimum defense frequency (MDF) is the share of your range that has to continue to stop that.',
               'It’s the other side of alpha: 1 − alpha.',
+              'It guards against over-folding to someone who bluffs enough. Against a player who rarely bluffs, fold more than MDF says.',
             ],
             table: { pot: 100, villainBet: 50, villain: 'hidden', slots: 0 },
             formula: '$100 ÷ ($100 + $50) = 66.7%',
@@ -591,7 +593,7 @@ export const UNITS: Unit[] = [
             title: 'The later, the wider',
             body: [
               'When it’s folded to you, the players left to act are the ones who can wake up with a big hand. Under the gun five players are behind you; on the button only the blinds.',
-              'So each seat opens everything the seat before it opens, plus more. This is the cutoff:',
+              'So from under the gun to the button, each seat opens everything the seat before it opens, plus more. This is the cutoff:',
             ],
             grid: {
               cells: Object.fromEntries([...RFI.CO].map((cls) => [cls, 1])),
@@ -604,6 +606,7 @@ export const UNITS: Unit[] = [
             body: [
               'These ranges are a simplified starting point for 100bb 6-max games, written for Outsmart. Solver strategies mix some hands, and good players adjust to who’s behind them.',
               'Learn the shape first: pairs and suited aces almost everywhere, offsuit hands only from late seats.',
+              'The small blind is the exception to "later is wider". Only the big blind is behind, but you act first on every later street, so it opens a little tighter than the button.',
             ],
           },
         ],
@@ -618,7 +621,7 @@ export const UNITS: Unit[] = [
       {
         id: 'push-fold-why',
         title: 'Why short stacks shove',
-        summary: 'Below about 15bb, all-in or fold is nearly perfect.',
+        summary: 'Below about 10bb, all-in or fold is close to optimal.',
         generate: whyPushFold,
         concept: [
           {
@@ -648,8 +651,9 @@ export const UNITS: Unit[] = [
           {
             title: 'Solved, not guessed',
             body: [
-              'Heads-up push/fold is small enough to solve exactly. Outsmart computes the Nash equilibrium for every stack from 1bb to 25bb: a strategy that can’t be exploited, even by someone who knows it.',
+              'Heads-up push/fold is small enough to solve. Outsmart computes the Nash equilibrium for every stack from 1bb to 25bb: a strategy that can’t be exploited, even by someone who knows it.',
               'At 10bb the small blind shoves more than half of all hands.',
+              'Past about 10bb, good players also limp and raise small. The deeper charts are the answer to the shove-or-fold game, not to all of poker.',
             ],
             grid: chartGrid('push', 10),
           },

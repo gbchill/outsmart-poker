@@ -93,6 +93,8 @@ describe('answers recomputed independently', () => {
         ex.kind === 'numeric' ? ex.answer : ex.kind === 'pick-cards' ? ex.answer.length : -1
       expect(answer).toBe(winning.length)
       expect(winning.length).toBeLessThan(9)
+      // On the flop villain can still fill up on the river, so the question is about the turn.
+      if (t.board!.length === 3) expect(ex.prompt).toMatch(/ahead(\*\*)? (on|after) the turn/)
     }
   })
 
@@ -117,6 +119,42 @@ describe('answers recomputed independently', () => {
       const gap = Math.abs(parseFloat(eqText!) - parseFloat(reqText!))
       expect(gap).toBeGreaterThanOrEqual(2.9)
       expect(ex.answer === 1).toBe(parseFloat(eqText!) > parseFloat(reqText!))
+    }
+  })
+})
+
+describe('explanations say only what the numbers support', () => {
+  const solutionText = (ex: Exercise) =>
+    ex.solution.map((s) => `${s.text} ${s.math ?? ''}`).join(' ')
+
+  it('rule of 2 and 4 corrects the shortcut when it runs more than 3 points high', () => {
+    const skill = findSkill('rule-of-2-and-4')!.skill
+    let corrected = 0
+    for (let seed = 1; seed <= 600; seed++) {
+      const ex = makeExercise(skill, seed, seed % 5) as NumericExercise
+      const text = solutionText(ex)
+      const exact = Number(/exact answer is ([\d.]+)%/.exec(text)![1])
+      if (ex.answer - exact > 3) {
+        // 15 outs with two cards: ×4 says 60%, the truth is 54.1%.
+        corrected++
+        expect(text).not.toContain('close enough')
+        expect(text).toContain('runs high')
+        const fixed = Number(/= (\d+)%$/.exec(ex.solution[ex.solution.length - 1]!.math!)![1])
+        expect(Math.abs(fixed - exact)).toBeLessThan(2)
+      } else {
+        expect(text).toContain('close enough')
+        expect(Math.abs(ex.answer - exact)).toBeLessThanOrEqual(3)
+      }
+    }
+    expect(corrected).toBeGreaterThan(0)
+  })
+
+  it('bet-size shortcuts show arithmetic that gives the stated answer', () => {
+    const skill = findSkill('bet-size-shortcuts')!.skill
+    for (let seed = 1; seed <= 200; seed++) {
+      const ex = makeExercise(skill, seed, seed % 5)
+      const [, bet, finalPot, shown] = /^(\d+) ÷ (\d+) = ([\d.]+)%$/.exec(ex.solution[0]!.math!)!
+      expect(Math.abs((Number(bet) / Number(finalPot)) * 100 - Number(shown))).toBeLessThan(0.051)
     }
   })
 })

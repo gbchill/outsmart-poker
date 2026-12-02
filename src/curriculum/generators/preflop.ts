@@ -203,6 +203,13 @@ const PREMIUM = parseRange('TT+, AQs+, AKo')
 const WIDER: Record<Seat, Seat | null> = { UTG: 'HJ', HJ: 'CO', CO: 'BTN', BTN: null, SB: 'BTN' }
 const TIGHTER: Record<Seat, Seat | null> = { UTG: null, HJ: 'UTG', CO: 'HJ', BTN: 'CO', SB: 'CO' }
 
+/**
+ * Why "fewer players behind, wider range" stops at the button: the small
+ * blind has one player left but plays every later street out of position.
+ */
+const SB_TIGHTER =
+  'you act first on every later street, so the small blind opens a little tighter than the button'
+
 /** Hands near the button's edge that no seat opens: K7o, Q8o, 86o… */
 const BEYOND_BUTTON = ALL_CLASSES.filter((c) => {
   if (RFI.BTN.has(c)) return false
@@ -252,7 +259,12 @@ export const rfiBySeat: Generator = (rng, tier) => {
       hint: 'The fewer players left to act behind you, the wider you can open.',
       solution: [
         {
-          text: `${cls} first appears in the ${SEAT_ADJ[first]} range, and every later seat opens it too.`,
+          text:
+            first !== 'BTN'
+              ? `${cls} first appears in the ${SEAT_ADJ[first]} range, and every seat after it opens it too.`
+              : RFI.SB.has(cls)
+                ? `${cls} first appears in the button range, and the small blind opens it too.`
+                : `${cls} first appears in the button range. The small blind folds it: ${SB_TIGHTER}.`,
         },
         {
           text: `Widths: UTG ${pct(RFI_PERCENT.UTG)}, HJ ${pct(RFI_PERCENT.HJ)}, CO ${pct(RFI_PERCENT.CO)}, BTN ${pct(RFI_PERCENT.BTN)}.`,
@@ -280,10 +292,16 @@ export const rfiBySeat: Generator = (rng, tier) => {
     table: { hero: cards, seat, slots: 0 },
     options: ['Fold', 'Raise'],
     answer: raise ? 1 : 0,
-    hint: `${behind} ${behind === 1 ? 'player is' : 'players are'} left to act. The fewer behind you, the wider you open.`,
+    hint:
+      seat === 'SB'
+        ? `Only the big blind is left to act, but ${SB_TIGHTER}.`
+        : `${behind} players are left to act. The fewer behind you, the wider you open.`,
     solution: [
       {
-        text: `From the ${seat}, with ${behind} ${behind === 1 ? 'player' : 'players'} behind, this baseline opens ${pct(RFI_PERCENT[seat])} of hands.`,
+        text:
+          seat === 'SB'
+            ? `From the SB, with only the big blind behind, this baseline opens ${pct(RFI_PERCENT.SB)} of hands. That's a little tighter than the button's ${pct(RFI_PERCENT.BTN)}, because you act first on every later street.`
+            : `From the ${seat}, with ${behind} players behind, this baseline opens ${pct(RFI_PERCENT[seat])} of hands.`,
       },
       {
         text: raise

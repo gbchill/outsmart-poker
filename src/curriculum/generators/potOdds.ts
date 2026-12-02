@@ -1,6 +1,6 @@
 import { potOddsRatio, requiredEquity } from '../../engine/odds.ts'
 import type { Rng } from '../../engine/rng.ts'
-import { money, pct, ratio } from '../text.ts'
+import { aMoney, money, pct, ratio } from '../text.ts'
 import type { Generator } from '../types.ts'
 
 /** Pot and bet sizes that get less round as the tier rises. */
@@ -93,17 +93,21 @@ export const betSizeShortcuts: Generator = (rng, tier) => {
   const req = size.f / (1 + 2 * size.f)
   const others = rng.shuffle(SIZES.filter((s) => s !== size)).slice(0, 3)
   const options = rng.shuffle([size, ...others].map((s) => pct(s.f / (1 + 2 * s.f))))
+  // A pot the bet divides evenly, so the worked numbers give exactly the answer.
+  const examplePot = Number.isInteger(100 * size.f) ? 100 : 300
+  const exampleBet = Math.round(examplePot * size.f)
+  const exampleFinal = examplePot + 2 * exampleBet
   return {
     kind: 'choice',
     context: `Villain bets ${size.label}.`,
     prompt: 'How much **equity** do you need to call?',
     options,
     answer: options.indexOf(pct(req)),
-    hint: 'Pretend the pot is $100 and work it out once.',
+    hint: `Pretend the pot is ${money(examplePot)} and work it out once.`,
     solution: [
       {
-        text: `With a $100 pot, the bet is ${money(Math.round(100 * size.f))}, and the pot after your call is ${money(Math.round(100 + 200 * size.f))}.`,
-        math: `${Math.round(100 * size.f)} ÷ ${Math.round(100 + 200 * size.f)} = ${pct(req)}`,
+        text: `With ${aMoney(examplePot)} pot, the bet is ${money(exampleBet)}, and the pot after your call is ${money(exampleFinal)}.`,
+        math: `${exampleBet} ÷ ${exampleFinal} = ${pct(req)}`,
       },
       { text: 'The answer is the same for any pot size, so it’s worth memorizing.' },
     ],

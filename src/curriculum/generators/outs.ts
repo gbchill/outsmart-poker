@@ -204,7 +204,10 @@ export const dirtyOuts: Generator = (rng, tier) => {
   return {
     ...base,
     kind: 'numeric',
-    prompt: `How many of your outs **actually win**?`,
+    prompt:
+      spot.board.length === 3
+        ? 'How many of your flush outs put you **ahead on the turn**?'
+        : 'How many of your outs **actually win**?',
     answer: spot.winning.length,
     tolerance: 0,
     unit: 'outs',

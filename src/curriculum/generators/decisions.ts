@@ -106,7 +106,7 @@ export const callFoldEquity: Generator = (rng, tier) => {
     solution: [
       { text: `Against this hand your equity is ${pct(eq)}, counted over all ${runouts}.` },
       {
-        text: `The price: ${money(bet)} to win ${aMoney(pot + 2 * bet)} pot.`,
+        text: `The price: ${money(bet)} into a final pot of ${money(pot + 2 * bet)}.`,
         math: `${money(bet)} ÷ ${money(pot + 2 * bet)} = ${pct(req)}`,
       },
       { text: call ? `${pct(eq)} > ${pct(req)}: call.` : `${pct(eq)} < ${pct(req)}: fold.` },

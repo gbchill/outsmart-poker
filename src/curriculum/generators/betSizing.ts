@@ -5,7 +5,7 @@ import {
   valueToBluffRatio,
 } from '../../engine/ev.ts'
 import type { Rng } from '../../engine/rng.ts'
-import { aMoney, cash, money, pct, ratio, withMoneyArticle } from '../text.ts'
+import { cash, money, pct, ratio } from '../text.ts'
 import type { ExerciseDraft, Generator, SolutionStep, TableSpec } from '../types.ts'
 import { SIZES, potAndBet } from './potOdds.ts'
 
@@ -161,7 +161,7 @@ export const valueBluffRatioGen: Generator = (rng, tier) => {
         hint: 'Make villain’s call break even: your bluff share equals the equity villain needs to call.',
         solution: [
           {
-            text: `With a $100 pot, villain calls ${cash(100 * size.f)} to win ${withMoneyArticle(cash(100 + 200 * size.f))} pot.`,
+            text: `With a $100 pot, villain calls ${cash(100 * size.f)} into a final pot of ${cash(100 + 200 * size.f)}.`,
             math: `${cash(100 * size.f)} ÷ ${cash(100 + 200 * size.f)} = ${pct(size.f / (1 + 2 * size.f))}`,
           },
           {
@@ -177,7 +177,7 @@ export const valueBluffRatioGen: Generator = (rng, tier) => {
   const table: TableSpec = { pot, heroBet: bet, villain: 'hidden', slots: 0 }
   const context = `River. You bet ${money(bet)} into ${money(pot)} with only strong hands and bluffs.`
   const callerStep: SolutionStep = {
-    text: `Villain calls ${money(bet)} to win ${aMoney(pot + 2 * bet)} pot, so a call needs ${pct(share)} equity.`,
+    text: `Villain calls ${money(bet)} into a final pot of ${money(pot + 2 * bet)}, so a call needs ${pct(share)} equity.`,
     math: `${money(bet)} ÷ (${money(pot)} + 2 × ${money(bet)}) = ${pct(share)}`,
   }
   if (rng.bool(0.5)) {

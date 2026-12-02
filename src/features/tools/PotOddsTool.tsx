@@ -12,10 +12,11 @@ import { cn } from '../../lib/cn.ts'
 import { formatMoney, formatPercent, formatRatio } from '../../lib/format.ts'
 import { Field, ResultCard, ResultRow, Segmented, ToolHeader, UnitInput } from './parts.tsx'
 
+// Exact fractions: a third of $100 is $33.33, which needs 20% like the lessons teach.
 const SIZES = [
-  { value: '0.33', label: '⅓' },
+  { value: String(1 / 3), label: '⅓' },
   { value: '0.5', label: '½' },
-  { value: '0.67', label: '⅔' },
+  { value: String(2 / 3), label: '⅔' },
   { value: '0.75', label: '¾' },
   { value: '1', label: 'Pot' },
   { value: '2', label: '2×' },

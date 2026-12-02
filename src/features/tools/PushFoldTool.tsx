@@ -94,7 +94,9 @@ export function PushFoldTool() {
           <p className="text-[12px] leading-relaxed text-ink-3">
             Small blind posts 0.5bb, big blind 1bb, no antes; it’s shove or fold. Solved on
             Outsmart’s own engine (CFR+ over a 169 × 169 equity table). At equilibrium neither
-            player can gain by changing strategy, even knowing the other’s exactly.
+            player can gain by changing strategy, even knowing the other’s exactly. Past about 10bb,
+            real play also limps and raises small, so the deeper charts answer the shove-or-fold
+            game only.
           </p>
         </section>
 

@@ -67,9 +67,9 @@ export function playedStacks(cls: HandClass, side: 'push' | 'call'): number[] {
 
 /**
  * Those stacks as readable ranges. The Nash charts aren't strictly
- * monotone (63s is shoved at 1–2bb and 5–7bb but not 3–4bb), so this
+ * monotone (63s is shoved at 1–2bb and 6–7bb but not in between), so this
  * lists every run instead of claiming a single cut-off:
- * "1–2bb and 5–7bb", "every stack from 1bb to 25bb", "no stack from 1bb to 25bb".
+ * "1–2bb and 6–7bb", "every stack from 1bb to 25bb", "no stack from 1bb to 25bb".
  */
 export function stackRangesText(stacks: readonly number[]): string {
   if (stacks.length === 0) return `no stack from ${MIN_STACK}bb to ${MAX_STACK}bb`
