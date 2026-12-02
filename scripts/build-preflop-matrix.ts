@@ -14,7 +14,11 @@ import { ALL_CLASSES, combosOf } from '../src/engine/combos.ts'
 import { evaluate } from '../src/engine/evaluator.ts'
 import { Rng } from '../src/engine/rng.ts'
 
-const SAMPLES = Number(process.argv[2] ?? 24_000)
+const SAMPLES = Number(process.argv[2] ?? 30_000)
+if (!Number.isInteger(SAMPLES) || SAMPLES < 1) {
+  console.error(`Samples per pair must be a positive whole number, got "${process.argv[2]}"`)
+  process.exit(1)
+}
 const SEED = 20261202
 const N = ALL_CLASSES.length
 

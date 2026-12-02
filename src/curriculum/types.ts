@@ -27,6 +27,11 @@ export interface GridVisual {
   mark?: HandClass
   /** Line under the grid, e.g. "Button: 45.1% of hands". */
   caption?: string
+  /**
+   * Hide hand names (only the diagonal pairs stay labelled), for questions
+   * that ask which hand a square is. Cells are described by row and column.
+   */
+  hideNames?: boolean
 }
 
 /**

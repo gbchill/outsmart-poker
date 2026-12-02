@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { baseComboCount, handClassOf } from '../engine/combos.ts'
-import { callFrequency, pushFrequency } from '../engine/pushfoldCharts.ts'
+import {
+  callFrequency,
+  playedStacks,
+  pushFrequency,
+  stackRangesText,
+} from '../engine/pushfoldCharts.ts'
 import { parseRange, rangeComboCount } from '../engine/ranges.ts'
 import { RFI, firstSeatOpening, type Seat } from './data/rfi-ranges.ts'
 import { makeExercise } from './lesson.ts'
@@ -21,6 +26,8 @@ describe('unit 9: preflop opens, recomputed', () => {
     for (const ex of exercises('reading-the-grid')) {
       if (ex.kind === 'choice' && ex.prompt.includes('outlined square')) {
         expect(ex.options[ex.answer]).toBe(ex.grid!.mark)
+        // The grid must not name the square it asks about.
+        expect(ex.grid!.hideNames).toBe(true)
       } else if (ex.kind === 'choice') {
         expect(ex.options[ex.answer]).toBe(String(baseComboCount(ex.grid!.mark!)))
       } else if (ex.kind === 'numeric' && ex.unit === 'combos') {
@@ -80,6 +87,11 @@ describe('unit 10: push or fold, recomputed', () => {
         const f = freq(heroClass(ex), stackOf(ex))
         expect(f >= 0.9 || f <= 0.1).toBe(true)
         expect(ex.answer === 1).toBe(f >= 0.5)
+        // The explanation states exactly the stacks the chart plays the hand at.
+        const where = stackRangesText(
+          playedStacks(heroClass(ex), id === 'sb-push' ? 'push' : 'call'),
+        )
+        expect(ex.solution.some((st) => st.text.includes(where))).toBe(true)
         if (ex.answer === 1) plays++
       }
       expect(plays / SEEDS).toBeGreaterThan(0.3)

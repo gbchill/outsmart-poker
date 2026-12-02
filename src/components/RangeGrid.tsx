@@ -29,6 +29,7 @@ export function RangeGrid({
   mark,
   label = 'Starting hands',
   hint = 'Hover or use the arrow keys to see a hand.',
+  labels = 'all',
   className,
 }: {
   /** 0–1 per class (1 = in range). Missing = 0. */
@@ -43,6 +44,8 @@ export function RangeGrid({
   label?: string
   /** Readout shown before any hand is hovered or focused. */
   hint?: string
+  /** Which squares print their hand: all, or only the pairs on the diagonal. */
+  labels?: 'all' | 'pairs'
   className?: string
 }) {
   const painting = useRef<null | boolean>(null)
@@ -154,8 +157,12 @@ export function RangeGrid({
                     marked && 'relative z-10 ring-2 ring-ink ring-offset-1 ring-offset-bg',
                   )}
                 >
-                  {cls.length === 3 ? cls.slice(0, 2) : cls}
-                  <span className="hidden sm:inline">{cls.length === 3 ? cls[2] : ''}</span>
+                  {labels === 'pairs' && row !== col ? null : (
+                    <>
+                      {cls.length === 3 ? cls.slice(0, 2) : cls}
+                      <span className="hidden sm:inline">{cls.length === 3 ? cls[2] : ''}</span>
+                    </>
+                  )}
                 </button>
               )
             })}

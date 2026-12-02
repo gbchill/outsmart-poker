@@ -9,8 +9,10 @@ import {
   PUSHFOLD_STACKS,
   callFrequency,
   chartSummary,
+  playedStacks,
   playedUpTo,
   pushFrequency,
+  stackRangesText,
 } from './pushfoldCharts.ts'
 
 const N = CLASS_COUNT
@@ -139,5 +141,27 @@ describe('shipped charts', () => {
     }
     expect(playedUpTo('AA', 'push')).toBe(25)
     expect(playedUpTo('72o', 'push')).toBeLessThan(5)
+  })
+})
+
+describe('describing where a hand is played', () => {
+  it('lists every run of stacks, since the charts are not strictly monotone', () => {
+    expect(stackRangesText([1, 2, 5, 6, 7])).toBe('1–2bb and 5–7bb')
+    expect(stackRangesText([3])).toBe('3bb')
+    expect(stackRangesText([1, 2, 3, 9, 12, 13])).toBe('1–3bb, 9bb and 12–13bb')
+    expect(stackRangesText([])).toBe('no stack from 1bb to 25bb')
+    expect(stackRangesText(PUSHFOLD_STACKS)).toBe('every stack from 1bb to 25bb')
+  })
+
+  it('reports holes in the shipped chart honestly', () => {
+    const stacks = playedStacks('63s', 'push')
+    expect(stacks.every((s) => pushFrequency('63s', s) >= 0.5)).toBe(true)
+    // Wherever the text says "up to N", every stack in between really is played.
+    for (const cls of ALL_CLASSES) {
+      const played = playedStacks(cls, 'push')
+      const text = stackRangesText(played)
+      for (const m of text.matchAll(/(\d+)–(\d+)bb/g))
+        for (let s = Number(m[1]); s <= Number(m[2]); s++) expect(played).toContain(s)
+    }
   })
 })

@@ -58,3 +58,32 @@ export function playedUpTo(cls: HandClass, side: 'push' | 'call'): number {
   for (const s of PUSHFOLD_STACKS) if (freq(cls, s) >= 0.5) deepest = s
   return deepest
 }
+
+/** Every charted stack at which the hand is played at least half the time. */
+export function playedStacks(cls: HandClass, side: 'push' | 'call'): number[] {
+  const freq = side === 'push' ? pushFrequency : callFrequency
+  return PUSHFOLD_STACKS.filter((s) => freq(cls, s) >= 0.5)
+}
+
+/**
+ * Those stacks as readable ranges. The Nash charts aren't strictly
+ * monotone (63s is shoved at 1–2bb and 5–7bb but not 3–4bb), so this
+ * lists every run instead of claiming a single cut-off:
+ * "1–2bb and 5–7bb", "every stack from 1bb to 25bb", "no stack from 1bb to 25bb".
+ */
+export function stackRangesText(stacks: readonly number[]): string {
+  if (stacks.length === 0) return `no stack from ${MIN_STACK}bb to ${MAX_STACK}bb`
+  if (stacks.length === PUSHFOLD_STACKS.length) {
+    return `every stack from ${MIN_STACK}bb to ${MAX_STACK}bb`
+  }
+  const runs: [number, number][] = []
+  for (const s of stacks) {
+    const last = runs[runs.length - 1]
+    if (last && last[1] === s - 1) last[1] = s
+    else runs.push([s, s])
+  }
+  const parts = runs.map(([a, b]) => (a === b ? `${a}bb` : `${a}–${b}bb`))
+  return parts.length === 1
+    ? parts[0]!
+    : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
+}

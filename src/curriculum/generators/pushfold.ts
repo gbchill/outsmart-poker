@@ -2,8 +2,10 @@ import { ALL_CLASSES, type HandClass } from '../../engine/combos.ts'
 import {
   callFrequency,
   chartSummary,
+  playedStacks,
   playedUpTo,
   pushFrequency,
+  stackRangesText,
 } from '../../engine/pushfoldCharts.ts'
 import type { Rng } from '../../engine/rng.ts'
 import { cardsText, pct } from '../text.ts'
@@ -162,7 +164,7 @@ function chartSkill(side: Side): Generator {
     const cards = dealClass(rng, cls)
     const summary = chartSummary(stack)
     const share = side === 'push' ? summary.pushShare : summary.callShare
-    const upTo = playedUpTo(cls, side)
+    const where = stackRangesText(playedStacks(cls, side))
     const verb = side === 'push' ? 'shove' : 'call'
     const action = side === 'push' ? 'Shove' : 'Call'
     return {
@@ -205,16 +207,14 @@ function chartSkill(side: Side): Generator {
         },
         {
           text: play
-            ? `${cls} is a ${verb} here, and right up to ${bb(upTo)}.`
-            : upTo > 0
-              ? `${cls} is a fold here: it’s only a ${verb} up to ${bb(upTo)}.`
-              : `${cls} is a fold at every stack from 1bb to 25bb.`,
+            ? `${cls} is a ${verb} here. The chart ${verb}s it at ${where}.`
+            : `${cls} is a fold here. The chart ${verb}s it only at ${where}.`,
         },
         {
           text: 'These ranges are an equilibrium: an opponent who knew them exactly still couldn’t profit against them.',
         },
       ],
-      answerLabel: play ? `${action} (${cls} up to ${bb(upTo)})` : `Fold (${cls})`,
+      answerLabel: play ? `${action} (${cls} at ${bb(stack)})` : `Fold (${cls} at ${bb(stack)})`,
       solutionGrid: chartGrid(side, stack, cls),
     }
   }

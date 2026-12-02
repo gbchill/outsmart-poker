@@ -9,8 +9,9 @@ import {
   MIN_STACK,
   callFrequency,
   chartSummary,
-  playedUpTo,
+  playedStacks,
   pushFrequency,
+  stackRangesText,
 } from '../../engine/pushfoldCharts.ts'
 import { formatInt, formatPercent } from '../../lib/format.ts'
 import { ToolHeader } from './parts.tsx'
@@ -30,11 +31,9 @@ export function PushFoldTool() {
 
   const describe = (cls: string) => {
     const f = freq(cls, stack)
-    const upTo = playedUpTo(cls, side)
     const now =
       f >= 0.995 ? `${verb} always` : f <= 0.005 ? 'fold' : `${verb} ${Math.round(f * 100)}%`
-    const range = upTo ? ` · a ${verb} up to ${bb(upTo)}` : ` · never a ${verb} from 1bb`
-    return `${cls} · ${now} at ${bb(stack)}${range}`
+    return `${cls} · ${now} at ${bb(stack)} · ${side === 'push' ? 'shoved' : 'called'} at ${stackRangesText(playedStacks(cls, side))}`
   }
 
   return (
@@ -88,8 +87,7 @@ export function PushFoldTool() {
             <div>
               <dt className="text-ink-3">Distance from Nash</dt>
               <dd className="num mt-0.5 text-[15px] font-semibold">
-                {'< '}
-                {Math.max(summary.exploitability, 0.0001).toFixed(4)}bb
+                ≈ {summary.exploitability.toFixed(4)}bb
               </dd>
             </div>
           </dl>

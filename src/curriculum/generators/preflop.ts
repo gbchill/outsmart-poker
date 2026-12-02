@@ -44,18 +44,24 @@ const kindWord = (cls: HandClass) => {
 /* ---------- Skill: reading the grid ---------- */
 
 function whereIs(cls: HandClass): SolutionStep {
-  const { row, col } = gridPosition(cls)
-  const r = (i: number) => rankText(12 - i).replace('10', 'T')
-  const place =
-    row === col
-      ? 'on the diagonal (a pair)'
-      : row < col
-        ? 'above the diagonal (suited)'
-        : 'below the diagonal (offsuit)'
-  return {
-    text: `Read the row and the column: the higher card first. The square is ${place}.`,
-    math: `row ${r(row)} · column ${r(col)} → ${cls}`,
+  const { high, low, kind } = parseClass(cls)
+  const r = (rank: number) => rankText(rank).replace('10', 'T')
+  if (kind === 'pair') {
+    return {
+      text: 'Pairs sit on the diagonal, where the row and column are the same rank.',
+      math: `row ${r(high)} · column ${r(high)} → ${cls}`,
+    }
   }
+  // Suited hands put the higher card on the row; offsuit hands put it on the column.
+  return kind === 'suited'
+    ? {
+        text: 'Above the diagonal the hands are suited: the row is the higher card, the column the lower.',
+        math: `row ${r(high)} · column ${r(low)} → ${cls}`,
+      }
+    : {
+        text: 'Below the diagonal the hands are offsuit: the column is the higher card, the row the lower.',
+        math: `column ${r(high)} · row ${r(low)} → ${cls}`,
+      }
 }
 
 function neighbours(cls: HandClass): HandClass[] {
@@ -92,7 +98,7 @@ export const readingTheGrid: Generator = (rng, tier) => {
         kind: 'choice',
         context: 'Pairs run down the diagonal, suited hands sit above it and offsuit hands below.',
         prompt: 'Which hand is the **outlined square**?',
-        grid: { cells: {}, mark: cls },
+        grid: { cells: {}, mark: cls, hideNames: true },
         options,
         answer: options.indexOf(cls),
         hint: 'The row is one card, the column the other. Above the diagonal means suited.',

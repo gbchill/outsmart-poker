@@ -40,6 +40,7 @@ export function StackSlider({
           <Slider.Range className="absolute h-full rounded-full bg-brand" />
         </Slider.Track>
         <Slider.Thumb
+          aria-label={label}
           aria-valuetext={format(value)}
           className="relative block size-6 rounded-full border-2 border-brand bg-surface shadow-card outline-none transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
