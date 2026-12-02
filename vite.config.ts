@@ -14,11 +14,10 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'node',
     testTimeout: 60_000,
-    benchmark: { include: ['src/**/*.bench.ts'] },
     coverage: {
       provider: 'v8',
       include: ['src/engine/**/*.ts', 'src/curriculum/**/*.ts', 'src/state/**/*.ts'],
-      exclude: ['**/*.test.ts', '**/*.bench.ts', '**/data/**'],
+      exclude: ['**/*.test.ts', '**/testing/**', '**/data/**'],
     },
   },
 })

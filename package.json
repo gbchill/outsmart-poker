@@ -19,7 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "bench": "vitest bench --run",
+    "bench": "tsx scripts/bench.ts",
     "verify:7card": "tsx scripts/verify-7card.ts"
   },
   "dependencies": {
