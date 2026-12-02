@@ -27,7 +27,8 @@ export default defineConfig({
         background_color: '#0b0d10',
         display: 'standalone',
         // Relative to the manifest, so the app works under the GitHub Pages sub-path too.
-        start_url: '.',
+        // Installed app opens straight into the course; the landing page is for the web.
+        start_url: 'learn',
         scope: '.',
         categories: ['education', 'games'],
         icons: [

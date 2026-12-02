@@ -8,6 +8,9 @@ import './state/install.ts'
 import { applyTheme, useSettings } from './state/settings.ts'
 
 // Each page is its own chunk, so the first load only ships what it shows.
+const LandingPage = lazy(() =>
+  import('./features/landing/LandingPage.tsx').then((m) => ({ default: m.LandingPage })),
+)
 const LearnPage = lazy(() =>
   import('./features/learn/LearnPage.tsx').then((m) => ({ default: m.LearnPage })),
 )
@@ -70,10 +73,10 @@ const page = (node: ReactNode) => <Suspense fallback={<PageLoader />}>{node}</Su
 
 const router = createBrowserRouter(
   [
+    { index: true, element: page(<LandingPage />) },
     {
       element: <AppShell />,
       children: [
-        { index: true, element: <Navigate to="/learn" replace /> },
         { path: 'learn', element: page(<LearnPage />) },
         { path: 'practice', element: page(<PracticePage />) },
         { path: 'tools', element: page(<ToolsPage />) },
@@ -92,7 +95,7 @@ const router = createBrowserRouter(
     { path: 'practice/sprint', element: page(<SprintPage />) },
     { path: 'welcome', element: page(<WelcomePage />) },
     ...(import.meta.env.DEV ? [{ path: 'styleguide', element: page(<Styleguide />) }] : []),
-    { path: '*', element: <Navigate to="/learn" replace /> },
+    { path: '*', element: <Navigate to="/" replace /> },
   ],
   { basename },
 )
