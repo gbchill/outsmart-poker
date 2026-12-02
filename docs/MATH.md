@@ -50,7 +50,15 @@ the flop and 46 on the turn.
 
 **Dirty outs** are outs that still lose. Against a set, a flush card that pairs the board
 gives the set a full house. `trueOuts` counts against a known hand which next cards
-leave you ahead or tied.
+leave you ahead or tied. A shown hand's cards can't come either, so `drawOuts` takes them
+as dead cards: they are neither outs nor unseen.
+
+Being ahead on the turn is not winning. On the flop, `aheadByRiver` counts all 990
+turn-and-river runouts against the known hand, because villain can redraw and you can
+get there with two running cards. A♥K♥ against a set of sevens on 7♥2♥9♣ has 8 clean
+outs; "8 outs with two cards to come" would say 32.7%, and the exact chance is **24.6%**
+(244 of 990), because after you hit, 10 of the 44 river cards still give the set a full
+house or quads.
 
 ## Odds of hitting
 
@@ -215,6 +223,15 @@ best-responds" is the **exploitability**: how much the two players together coul
 by deviating. It is zero exactly at equilibrium. Every shipped chart, 1bb to 25bb, is
 within **0.0005bb** a hand.
 
+That gap is measured against the sampled equity table above.
+[`scripts/verify-pushfold.ts`](../scripts/verify-pushfold.ts) repeats it against an
+_exact_ table, built by dealing every five-card board once (134,459 boards after
+relabelling suits) and comparing every pair of hands on it. The sampled table turns out
+to be the exact one plus noise (no bias, 0.26% typical error, 1.09% in the worst cell),
+and the worst shipped chart is **0.0004bb** from equilibrium against exact equities. Of
+the 8,450 hand-and-stack cells, 14 land on the other side of 50%; all are close to
+indifferent, and none is a cell the lessons ask about.
+
 | Stack | SB shoves | BB calls | SB average (bb a hand) |
 | ----- | --------- | -------- | ---------------------- |
 | 5bb   | 71.9%     | 61.4%    | +0.056                 |
@@ -226,11 +243,16 @@ within **0.0005bb** a hand.
 The SB average includes the 0.5bb blind it posted, so a value above −0.5 means shoving
 beats folding every hand. The charts aren't strictly monotone in the stack: a few hands
 are shoved at short stacks, folded a little deeper, then shoved again (63s is a shove at
-1–2bb and 5–7bb but not 3–4bb). The app always lists the exact stacks instead of a single
-cut-off.
+1–2bb and 6–7bb but not in between). The app always lists the exact stacks instead of a
+single cut-off.
+
+Push/fold is close to optimal play only below about 10bb. Deeper than that, strong
+players also limp and raise small, so the 15–25bb charts are the solution of the
+shove-or-fold game, not of heads-up poker.
 
 Rebuild with `npm run build:matrix` (about 2.5 minutes) and `npm run build:pushfold`
-(under a second).
+(under a second). Check the result against exact equities with `npm run verify:pushfold`
+(6 to 9 minutes).
 
 ## Opening ranges
 
@@ -249,17 +271,18 @@ from its id.
 
 ## How it's verified
 
-| What                      | How                                                                                                                                                                 | Where                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Hand evaluator, 5 cards   | All 2,598,960 hands: every category count matches the textbook, and there are exactly 7,462 distinct ranks                                                          | `evaluator.test.ts`                                             |
-| Hand evaluator, 7 cards   | All 133,784,560 seven-card hands against the textbook category counts (too slow for CI)                                                                             | `npm run verify:7card`                                          |
-| Evaluator, second opinion | 100,000 random 7-card hands against a deliberately simple reference evaluator that shares no code                                                                   | `evaluator.test.ts`, `testing/reference-evaluator.ts`           |
-| Exact equity              | AA vs KK over all 1,712,304 boards; seat symmetry; split pots; three-way ties                                                                                       | `equity.test.ts`                                                |
-| Monte Carlo equity        | Agrees with exact enumeration within its standard error; reproducible per seed                                                                                      | `equity.test.ts`                                                |
-| Outs                      | Classic draws, combo draws counted once, board-only improvements excluded, dirty outs against a set                                                                 | `outs.test.ts`                                                  |
-| Preflop and flop odds     | Every formula against brute-force counting                                                                                                                          | `preflop.test.ts`                                               |
-| Preflop equity table      | Antisymmetric (e[i][j] + e[j][i] = 100%), and AA vs KK and AKs vs QQ against exact enumeration                                                                      | `pushfold.test.ts`                                              |
-| Push/fold solver          | Converges below 0.005bb at 10bb from scratch and matches the shipped chart; shares stay in published bands; AA always played, 72o never shoved past 5bb             | `pushfold.test.ts`                                              |
-| Lessons                   | Every generator at every difficulty tier, 120 seeds each: valid, self-consistent, deterministic. Each skill's answers are recomputed independently of the generator | `curriculum.test.ts`, `units-6-8.test.ts`, `units-9-10.test.ts` |
-| Decisions are clear       | Call/fold spots are never within 3 points of break-even; push/fold spots are played at least 90% or at most 10% by the chart                                        | `curriculum.test.ts`, `units-9-10.test.ts`                      |
-| The app                   | Playwright smoke test of the production build on desktop and phone sizes: the landing demo, lesson 1, onboarding, two calculators, deep links, and offline use      | `e2e/smoke.spec.ts`                                             |
+| What                      | How                                                                                                                                                                                                         | Where                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Hand evaluator, 5 cards   | All 2,598,960 hands: every category count matches the textbook, and there are exactly 7,462 distinct ranks                                                                                                  | `evaluator.test.ts`                                             |
+| Hand evaluator, 7 cards   | All 133,784,560 seven-card hands against the textbook category counts (too slow for CI)                                                                                                                     | `npm run verify:7card`                                          |
+| Evaluator, second opinion | 100,000 random 7-card hands against a deliberately simple reference evaluator that shares no code                                                                                                           | `evaluator.test.ts`, `testing/reference-evaluator.ts`           |
+| Exact equity              | AA vs KK over all 1,712,304 boards; seat symmetry; split pots; three-way ties                                                                                                                               | `equity.test.ts`                                                |
+| Monte Carlo equity        | Agrees with exact enumeration within its standard error; reproducible per seed                                                                                                                              | `equity.test.ts`                                                |
+| Outs                      | Classic draws, combo draws counted once, board-only improvements excluded, dirty outs against a set; cards in a shown hand left out; the river figure against a known hand counted over all 990 runouts     | `outs.test.ts`                                                  |
+| Preflop and flop odds     | Every formula against brute-force counting                                                                                                                                                                  | `preflop.test.ts`                                               |
+| Preflop equity table      | Antisymmetric (e[i][j] + e[j][i] = 100%), and AA vs KK and AKs vs QQ against exact enumeration                                                                                                              | `pushfold.test.ts`                                              |
+| Push/fold solver          | Converges below 0.005bb at 10bb from scratch and matches the shipped chart; shares stay in published bands; AA always played, 72o never shoved past 5bb                                                     | `pushfold.test.ts`                                              |
+| Push/fold charts, exact   | An exact equity table from every five-card board: counts per cell equal combo pairs × 1,712,304, the sampled table is unbiased, and every shipped chart is within 0.0005bb of equilibrium (too slow for CI) | `npm run verify:pushfold`                                       |
+| Lessons                   | Every generator at every difficulty tier, 120 seeds each: valid, self-consistent, deterministic. Each skill's answers are recomputed independently of the generator                                         | `curriculum.test.ts`, `units-6-8.test.ts`, `units-9-10.test.ts` |
+| Decisions are clear       | Call/fold spots are never within 3 points of break-even; push/fold spots are played at least 90% or at most 10% by the chart                                                                                | `curriculum.test.ts`, `units-9-10.test.ts`                      |
+| The app                   | Playwright smoke test of the production build on desktop and phone sizes: the landing demo, lesson 1, onboarding, two calculators, deep links, and offline use                                              | `e2e/smoke.spec.ts`                                             |

@@ -44,14 +44,14 @@ installs as an app.
 A trainer that teaches math has to get the math right, so every layer is checked
 against something independent:
 
-| What                   | How                                                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hand evaluator         | All 2,598,960 five-card hands match the textbook category counts, with exactly 7,462 distinct ranks. All 133,784,560 seven-card hands are checked by script, and 100,000 random hands against a separate reference evaluator. |
-| Equity                 | Exact enumeration of every board (1,712,304 heads-up preflop). Monte Carlo agrees with it within its standard error.                                                                                                          |
-| Odds and combinatorics | Every preflop and flop formula against brute-force counting.                                                                                                                                                                  |
-| Push/fold charts       | Solved with CFR+ and checked with exact best responses: every chart from 1bb to 25bb is within 0.0005bb a hand of Nash equilibrium.                                                                                           |
-| Lessons                | Every generator at every difficulty, 120 seeds each, and every answer recomputed independently of the code that made the question. Call/fold spots are never within 3 points of break-even.                                   |
-| The app                | Playwright smoke test of the production build at desktop and phone sizes, including offline use. Lighthouse on a simulated phone: 100 for accessibility, best practices and SEO, 94–100 for performance.                      |
+| What                   | How                                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hand evaluator         | All 2,598,960 five-card hands match the textbook category counts, with exactly 7,462 distinct ranks. All 133,784,560 seven-card hands are checked by script, and 100,000 random hands against a separate reference evaluator.  |
+| Equity                 | Exact enumeration of every board (1,712,304 heads-up preflop). Monte Carlo agrees with it within its standard error.                                                                                                           |
+| Odds and combinatorics | Every preflop and flop formula against brute-force counting.                                                                                                                                                                   |
+| Push/fold charts       | Solved with CFR+ and checked with exact best responses: every chart from 1bb to 25bb is within 0.0005bb a hand of Nash equilibrium. A script repeats the check against an exact equity table built from every five-card board. |
+| Lessons                | Every generator at every difficulty, 120 seeds each, and every answer recomputed independently of the code that made the question. Call/fold spots are never within 3 points of break-even.                                    |
+| The app                | Playwright smoke test of the production build at desktop and phone sizes, including offline use. Lighthouse on a simulated phone: 100 for accessibility, best practices and SEO, 94–100 for performance.                       |
 
 The formulas, worked examples and the full test map are in **[docs/MATH.md](docs/MATH.md)**.
 
@@ -92,6 +92,7 @@ npm run dev
 | `npm run test:e2e`                                      | Smoke test of the production build (Playwright, uses your installed Chrome)            |
 | `npm run lint` / `npm run typecheck` / `npm run format` | oxlint, TypeScript, Prettier                                                           |
 | `npm run verify:7card`                                  | Check the evaluator on all 133,784,560 seven-card hands (a few minutes)                |
+| `npm run verify:pushfold`                               | Check the push/fold charts against an exact equity table (6 to 9 minutes)              |
 | `npm run build:matrix` / `npm run build:pushfold`       | Rebuild the preflop equity table (about 2.5 minutes) and re-solve the push/fold charts |
 | `npm run og` / `npm run media`                          | Re-render the share image and the README screenshots                                   |
 
