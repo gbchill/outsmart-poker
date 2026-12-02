@@ -2,7 +2,9 @@ import { MotionConfig } from 'motion/react'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppShell } from './app/AppShell.tsx'
+import { PwaToasts } from './app/PwaToasts.tsx'
 import { Toaster } from './components/Toaster.tsx'
+import './state/install.ts'
 import { applyTheme, useSettings } from './state/settings.ts'
 
 // Each page is its own chunk, so the first load only ships what it shows.
@@ -106,6 +108,7 @@ export function App() {
       <ThemeSync />
       <RouterProvider router={router} />
       <Toaster />
+      <PwaToasts />
     </MotionConfig>
   )
 }

@@ -1,4 +1,13 @@
-import { ArrowLeft, Download, Upload } from 'lucide-react'
+import {
+  ArrowLeft,
+  CircleCheck,
+  Download,
+  Maximize2,
+  Share,
+  Smartphone,
+  Upload,
+  WifiOff,
+} from 'lucide-react'
 import { AlertDialog } from 'radix-ui'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -12,6 +21,7 @@ import { cn } from '../../lib/cn.ts'
 import { formatInt } from '../../lib/format.ts'
 import { backupFileName, exportBackup, parseBackup, type ImportResult } from '../../state/backup.ts'
 import { DAILY_GOALS } from '../../state/goals.ts'
+import { useInstall } from '../../state/install.ts'
 import { localDate } from '../../state/progress-logic.ts'
 import { progressData, useProgress } from '../../state/progress.ts'
 import { useSettings } from '../../state/settings.ts'
@@ -35,6 +45,7 @@ export function SettingsPage() {
         <DeckSection />
         <GoalSection />
       </div>
+      <InstallCard />
       <h2 className="mb-3 mt-10 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">
         Your data
       </h2>
@@ -154,6 +165,67 @@ function GoalSection() {
         })}
       </div>
     </Row>
+  )
+}
+
+const BENEFITS = [
+  { icon: WifiOff, text: 'Works offline' },
+  { icon: Smartphone, text: 'Its own icon' },
+  { icon: Maximize2, text: 'Opens full screen' },
+]
+
+/** Install Outsmart as an app: the browser prompt where there is one, the steps on iOS. */
+function InstallCard() {
+  const state = useInstall((s) => s.state)
+  const install = useInstall((s) => s.install)
+  if (state === 'unsupported') return null
+  return (
+    <section className="mt-6 rounded-xl border border-line bg-surface p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+        <div>
+          <h2 className="text-[15px] font-semibold">
+            {state === 'installed' ? 'Installed' : 'Install Outsmart'}
+          </h2>
+          <p className="mt-1 text-[14px] leading-relaxed text-ink-2">
+            {state === 'installed'
+              ? 'You’re using the app. It opens full screen and works without a connection.'
+              : state === 'ios'
+                ? 'Add it to your home screen: tap Share in Safari, then Add to Home Screen.'
+                : 'Add it to your home screen or dock. It opens like any other app.'}
+          </p>
+        </div>
+        {state === 'available' ? (
+          <Button
+            className="shrink-0"
+            onClick={async () => {
+              if (await install()) toast({ tone: 'success', title: 'Outsmart installed' })
+            }}
+          >
+            <Download size={16} />
+            Install
+          </Button>
+        ) : state === 'ios' ? (
+          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-raised text-ink-2">
+            <Share size={18} aria-hidden />
+          </span>
+        ) : (
+          <CircleCheck size={22} className="shrink-0 text-brand-text" aria-hidden />
+        )}
+      </div>
+      {state !== 'installed' ? (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="What you get">
+          {BENEFITS.map((b) => (
+            <li
+              key={b.text}
+              className="flex items-center gap-1.5 rounded-full border border-line bg-raised px-2.5 py-1 text-[12px] font-medium text-ink-2"
+            >
+              <b.icon size={13} aria-hidden />
+              {b.text}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   )
 }
 
