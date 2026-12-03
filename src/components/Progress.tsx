@@ -7,11 +7,14 @@ export function SegmentedProgress({
   done,
   className,
   label = 'Lesson progress',
+  thin = false,
 }: {
   total: number
   done: number
   className?: string
   label?: string
+  /** A slimmer bar for use inside cards and popovers. */
+  thin?: boolean
 }) {
   return (
     <div
@@ -20,7 +23,7 @@ export function SegmentedProgress({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      className={cn('flex h-2.5 w-full gap-1', className)}
+      className={cn('flex w-full gap-1', thin ? 'h-1.5' : 'h-2.5', className)}
     >
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className="relative flex-1 overflow-hidden rounded-full bg-line">

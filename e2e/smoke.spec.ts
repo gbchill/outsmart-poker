@@ -11,6 +11,30 @@ async function skipConcepts(page: Page) {
   }
 }
 
+/** Opens the app with these skills already at these levels (and onboarding done). */
+async function withLevels(page: Page, levels: Record<string, number>) {
+  await page.addInitScript((byId) => {
+    const skills = Object.fromEntries(
+      Object.entries(byId).map(([id, level]) => [
+        id,
+        { level, lessonsAtLevel: 0, attempts: 8, correct: 8 },
+      ]),
+    )
+    const state = {
+      version: 2,
+      xp: 0,
+      dailyGoal: 50,
+      streak: { current: 0, best: 0, lastActiveDate: null },
+      days: [],
+      skills,
+      review: [],
+      sprint: { best: 0, runs: 0 },
+      onboarded: true,
+    }
+    localStorage.setItem('outsmart:progress', JSON.stringify({ state, version: 2 }))
+  }, levels)
+}
+
 test('landing page: the demo hand can be played', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Outsmart · Learn the math of poker')
@@ -71,6 +95,59 @@ test('the hand-rankings chart opens over a lesson and closes without leaving it'
   await expect(chart).toBeHidden()
   await expect(page.getByRole('button', { name: /^Check/ })).toBeDisabled()
   await expect(page).toHaveURL(/\/lesson\/hand-rankings$/)
+})
+
+test('the worked explanation opens in view, and the number pad steps aside', async ({
+  page,
+  isMobile,
+}) => {
+  await withLevels(page, { 'hand-rankings': 1 })
+  await page.goto('/lesson/counting-cards')
+  await skipConcepts(page)
+  const pad = page.getByRole('group', { name: 'Number pad' })
+  if (isMobile) {
+    await expect(pad).toBeVisible()
+    await pad.getByRole('button', { name: '9', exact: true }).click()
+  } else {
+    await page.getByLabel('Your answer').fill('9')
+  }
+  await page.getByRole('button', { name: /^Check/ }).click()
+  // Right or wrong, one button opens the explanation: "Why?" or "See solution".
+  await page.getByRole('button', { name: /^(Why\?|See solution)$/ }).click()
+  const heading = page.getByRole('heading', { name: 'How it works' })
+  await expect(heading).toBeInViewport()
+  await expect(pad).toHaveCount(0)
+  // Not hidden under the feedback bar pinned to the bottom of the screen.
+  const headingBox = (await heading.boundingBox())!
+  const continueBox = (await page.getByRole('button', { name: /^Continue/ }).boundingBox())!
+  expect(headingBox.y + headingBox.height).toBeLessThan(continueBox.y)
+})
+
+test('after a lesson, the results and the map show progress toward the next level', async ({
+  page,
+}) => {
+  await withLevels(page, { 'hand-rankings': 1 })
+  await page.goto('/lesson/hand-rankings')
+  await page.getByRole('button', { name: 'Leave lesson' }).waitFor()
+  const done = page.getByRole('heading', { name: /^(Lesson complete|Perfect lesson)\.$/ })
+  // Answer every question with the first option; missed ones come back at the end.
+  for (let i = 0; i < 12 && !(await done.isVisible()); i++) {
+    await page.keyboard.press('1')
+    await page.getByRole('button', { name: /^Check/ }).click()
+    const next = page.getByRole('button', { name: /^(Continue|See solution)/ }).first()
+    await next.waitFor()
+    if ((await next.textContent())?.startsWith('See solution')) await next.click()
+    await page.getByRole('button', { name: /^Continue/ }).click()
+  }
+  await expect(done).toBeVisible()
+  await expect(page.getByText('Toward level 2', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^[01] of 2 lessons$/)).toBeVisible()
+
+  await page.getByRole('button', { name: /^Continue/ }).click()
+  await expect(page).toHaveURL(/\/learn$/)
+  await page.getByRole('button', { name: 'Hand rankings, level 1 of 5' }).click()
+  await expect(page.getByText(/^[01] of 2 lessons to level 2$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next lesson' })).toBeVisible()
 })
 
 test('onboarding leads to the course map', async ({ page }) => {

@@ -16,7 +16,9 @@ interface OddsSpot {
 /** A draw on the flop or turn, with whether one or two cards are to come. */
 function oddsSpot(rng: Rng, tier: number): OddsSpot {
   const type = rng.pick<DrawType>(
-    tier <= 1 ? ['flush', 'oesd'] : ['flush', 'oesd', 'gutshot', 'flush-oesd', 'double-gutshot'],
+    tier <= 1
+      ? ['flush', 'oesd', 'gutshot']
+      : ['flush', 'oesd', 'gutshot', 'flush-oesd', 'double-gutshot'],
   )
   const street = rng.bool(0.5) ? 'flop' : 'turn'
   const spot = buildDraw(rng, type, street)

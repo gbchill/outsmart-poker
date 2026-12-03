@@ -257,6 +257,9 @@ export default function Styleguide() {
           <div className="w-80">
             <SegmentedProgress total={10} done={4} />
           </div>
+          <div className="w-48">
+            <SegmentedProgress total={2} done={1} thin label="Lessons toward level 2" />
+          </div>
           <ProgressRing value={0.62} label="31 of 50 XP">
             <span className="num text-[13px] font-semibold">31</span>
           </ProgressRing>

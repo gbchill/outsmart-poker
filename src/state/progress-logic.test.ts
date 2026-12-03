@@ -15,6 +15,7 @@ import {
   gradeReview,
   initialProgress,
   isActiveDay,
+  levelProgress,
   localDate,
   logActivity,
   migrateProgress,
@@ -95,6 +96,22 @@ describe('completing lessons', () => {
     expect(failed.streak.current).toBe(1)
     const passed = completeLesson(initialProgress(), lesson('outs', 20, 5, 10), '2026-05-01')
     expect(passed.skills.outs!.level).toBe(1)
+  })
+
+  it('shows how many passed lessons the next level still needs', () => {
+    expect(levelProgress(undefined)).toEqual({ level: 0, done: 0, needed: 1 })
+    let data = completeLesson(initialProgress(), lesson(), '2026-05-01')
+    expect(levelProgress(data.skills.outs)).toEqual({ level: 1, done: 0, needed: 2 })
+    data = completeLesson(data, lesson(), '2026-05-01')
+    expect(levelProgress(data.skills.outs)).toEqual({ level: 1, done: 1, needed: 2 })
+    // A lesson under the pass mark leaves the progress where it was.
+    data = completeLesson(data, lesson('outs', 20, 3, 10), '2026-05-01')
+    expect(levelProgress(data.skills.outs)).toEqual({ level: 1, done: 1, needed: 2 })
+    data = completeLesson(data, lesson(), '2026-05-01')
+    expect(levelProgress(data.skills.outs)).toEqual({ level: 2, done: 0, needed: 2 })
+    expect(
+      levelProgress({ level: MAX_LEVEL, lessonsAtLevel: 0, attempts: 0, correct: 0 }),
+    ).toBeNull()
   })
 
   it('reports accuracy', () => {

@@ -22,6 +22,7 @@
     "bench": "tsx scripts/bench.ts",
     "verify:7card": "tsx scripts/verify-7card.ts",
     "verify:pushfold": "tsx scripts/verify-pushfold.ts",
+    "audit:lessons": "tsx scripts/lesson-variety.ts",
     "icons": "pwa-assets-generator",
     "build:matrix": "tsx scripts/build-preflop-matrix.ts",
     "build:pushfold": "tsx scripts/build-pushfold.ts",

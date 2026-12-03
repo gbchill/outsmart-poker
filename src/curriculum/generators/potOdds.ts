@@ -6,8 +6,18 @@ import type { Generator } from '../types.ts'
 /** Pot and bet sizes that get less round as the tier rises. */
 export function potAndBet(rng: Rng, tier: number): { pot: number; bet: number } {
   if (tier === 0) {
-    const pot = rng.pick([100, 200])
-    return { pot, bet: pot * rng.pick([0.5, 1]) }
+    // Round pots and the four sizes worth knowing first: a quarter, a third, half and pot.
+    const [pot, bet] = rng.pick([
+      [100, 25],
+      [200, 50],
+      [150, 50],
+      [300, 100],
+      [100, 50],
+      [200, 100],
+      [100, 100],
+      [200, 200],
+    ] as const)
+    return { pot, bet }
   }
   if (tier === 1) {
     const pot = rng.pick([60, 120, 240])
@@ -88,7 +98,7 @@ export const SIZES: { label: string; short: string; f: number }[] = [
 
 /** Unit 4 · Shortcuts: the equity each common bet size demands. */
 export const betSizeShortcuts: Generator = (rng, tier) => {
-  const pool = tier === 0 ? SIZES.filter((s) => [1 / 2, 1].includes(s.f)) : SIZES
+  const pool = tier === 0 ? SIZES.filter((s) => [1 / 3, 1 / 2, 1].includes(s.f)) : SIZES
   const size = rng.pick(pool)
   const req = size.f / (1 + 2 * size.f)
   const others = rng.shuffle(SIZES.filter((s) => s !== size)).slice(0, 3)

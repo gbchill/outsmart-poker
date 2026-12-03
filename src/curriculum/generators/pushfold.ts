@@ -24,7 +24,7 @@ export const whyPushFold: Generator = (rng, tier) => {
       : tier === 1
         ? rng.pick(['call-shove', 'raise-then-shove'] as const)
         : rng.pick(['call-shove', 'raise-then-shove', 'bluff-shove'] as const)
-  const stack = tier === 0 ? rng.pick([10, 20]) : rng.int(6, 20)
+  const stack = tier === 0 ? rng.pick([5, 6, 8, 10, 12, 15, 20, 25]) : rng.int(6, 20)
 
   if (mode === 'call-shove') {
     const need = (stack - 1) / (2 * stack)

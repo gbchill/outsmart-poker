@@ -19,7 +19,7 @@ flowchart TB
   end
 
   subgraph curriculum["Curriculum (src/curriculum)"]
-    units["units.ts: 10 units, 30 skills, concept cards"]
+    units["units.ts: 10 units, 31 skills, concept cards"]
     generators["generators/*: (rng, tier) → exercise"]
     dealer["dealer.ts: deals clean spots"]
   end
@@ -69,7 +69,11 @@ lessons know nothing about React.
 1. The course map (`features/learn`) reads each skill's status (locked, available,
    current, completed, mastered) from progress.
 2. `buildLesson` (`curriculum/lesson.ts`) makes eight exercises. Each one gets its own
-   seed, and the **tier** (difficulty 0–4) follows the skill's level.
+   seed, and the **tier** (difficulty 0–4) follows the skill's level. It skips a
+   question whose answer already came up three times in the lesson (five for Call/Fold
+   and other two- or three-way choices), so no lesson can be passed by repeating one
+   answer. `npm run audit:lessons` prints, for every skill and level, how many different
+   answers come up, the most common one, and the Call/Fold split.
 3. A generator deals with a seeded `Rng` (mulberry32) through the `Dealer`. It retries
    until the spot is clean, for example a draw with exactly the textbook number of outs or
    a call/fold decision at least 3 points from break-even. It returns the prompt, the
@@ -81,7 +85,10 @@ lessons know nothing about React.
    review queue, and the store persists it.
 
 Because an exercise is fully determined by `skillId:seed:tier`, the review queue stores
-only that id and rebuilds the question weeks later.
+only that id and rebuilds the question weeks later. A generator must therefore never draw
+random numbers inside a sort comparator: how often a comparator runs depends on the
+browser's sort, so the same seed could rebuild a different question. A test rebuilds
+every skill with a different sort algorithm and compares.
 
 ## Progress and storage
 
@@ -90,7 +97,8 @@ only that id and rebuilds the question weeks later.
   clamps anything out of range. It runs both when the store loads and when you import a
   backup.
 - **Levels:** five per skill. Moving up takes 1, 2, 2, 3 then 3 lessons at 50% accuracy or
-  better.
+  better. `levelProgress` reports how many of those a skill has, for the results screen
+  and the course map.
 - **Review queue:** Leitner boxes. A missed question goes to box 1 (back tomorrow). Each
   right answer moves it up a box: 1, 3, 7, 14, then 30 days, and a right answer in the
   last box retires it. A miss sends it back to box 1.

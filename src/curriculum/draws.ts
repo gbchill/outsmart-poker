@@ -5,7 +5,16 @@ import type { Rng } from '../engine/rng.ts'
 import { Dealer, hasPair, maxSuitCount, retry } from './dealer.ts'
 
 export type DrawType =
-  'flush' | 'oesd' | 'gutshot' | 'double-gutshot' | 'overcards' | 'flush-oesd' | 'flush-gutshot'
+  | 'flush'
+  | 'oesd'
+  | 'gutshot'
+  | 'double-gutshot'
+  | 'overcards'
+  | 'flush-oesd'
+  | 'flush-gutshot'
+  | 'flush-overcards'
+  | 'oesd-overcards'
+  | 'gutshot-overcards'
 
 export const DRAWS: Record<
   DrawType,
@@ -48,6 +57,24 @@ export const DRAWS: Record<
     target: Category.Straight,
     goal: 'make a straight or a flush',
   },
+  'flush-overcards': {
+    name: 'flush draw and two overcards',
+    outs: 15,
+    target: Category.Pair,
+    goal: 'make a flush or pair one of your cards',
+  },
+  'oesd-overcards': {
+    name: 'open-ender and two overcards',
+    outs: 14,
+    target: Category.Pair,
+    goal: 'make a straight or pair one of your cards',
+  },
+  'gutshot-overcards': {
+    name: 'gutshot and two overcards',
+    outs: 10,
+    target: Category.Pair,
+    goal: 'make a straight or pair one of your cards',
+  },
 }
 
 export interface DrawSpot {
@@ -59,6 +86,16 @@ export interface DrawSpot {
   straightRanks: Rank[]
   /** For flush draws: hero's suit. */
   flushSuit: number | null
+  /** For overcards: hero's two ranks, both above the board. */
+  overRanks: Rank[]
+}
+
+export interface DrawOptions {
+  /**
+   * A flush draw with one suited card in hand (the ace) and three on the
+   * board, instead of two and two.
+   */
+  oneCardFlush?: boolean
 }
 
 export type Street = 'flop' | 'turn'
@@ -70,7 +107,12 @@ const shuffleRanks = (rng: Rng, ranks: Rank[]) => rng.shuffle(ranks.slice())
  * engine then counts the outs, and the spot is kept only if it matches the
  * textbook count (no accidental extra draws, pairs or made hands).
  */
-export function buildDraw(rng: Rng, type: DrawType, street: Street): DrawSpot {
+export function buildDraw(
+  rng: Rng,
+  type: DrawType,
+  street: Street,
+  options: DrawOptions = {},
+): DrawSpot {
   const boardSize = street === 'flop' ? 3 : 4
   return retry(rng, (r) => {
     const d = new Dealer(r)
@@ -79,12 +121,35 @@ export function buildDraw(rng: Rng, type: DrawType, street: Street): DrawSpot {
     let flushSuit: number | null = null
     const offSuit = (s: number) => (c: Card) => suitOf(c) !== s
 
-    if (type === 'flush') {
+    if (type === 'flush' && options.oneCardFlush) {
+      const s = r.int(0, 3)
+      flushSuit = s
+      hero = [d.exact(12, s), d.random(offSuit(s))]
+      board = [d.ofSuit(s), d.ofSuit(s), d.ofSuit(s)]
+      while (board.length < boardSize) board.push(d.random(offSuit(s)))
+    } else if (type === 'flush') {
       const s = r.int(0, 3)
       flushSuit = s
       hero = [d.ofSuit(s), d.ofSuit(s)]
       board = [d.ofSuit(s), d.ofSuit(s)]
       while (board.length < boardSize) board.push(d.random(offSuit(s)))
+    } else if (type === 'flush-overcards') {
+      // Two big suited cards over a low two-tone board.
+      const s = r.int(0, 3)
+      flushSuit = s
+      const high = r.int(10, 12)
+      const second = r.int(9, high - 1)
+      hero = [d.exact(high, s), d.exact(second, s)]
+      const under = (c: Card) => rankOf(c) < second
+      board = [d.ofSuit(s, under), d.ofSuit(s, under), d.random((c) => under(c) && suitOf(c) !== s)]
+      while (board.length < boardSize) board.push(d.random((c) => under(c) && suitOf(c) !== s))
+    } else if (type === 'oesd-overcards' || type === 'gutshot-overcards') {
+      // Open-ender: K-Q on J-10, both ends open. Gutshot: K-Q on J-9, a ten fills it.
+      const oesd = type === 'oesd-overcards'
+      const top = oesd ? r.int(9, 11) : r.int(9, 12)
+      hero = [d.ofRank(top), d.ofRank(top - 1)]
+      board = [d.ofRank(top - 2), d.ofRank(oesd ? top - 3 : top - 4)]
+      while (board.length < boardSize) board.push(d.random((c) => rankOf(c) <= top - 6))
     } else if (type === 'oesd' || type === 'gutshot' || type === 'double-gutshot') {
       let ranks: Rank[]
       if (type === 'oesd') {
@@ -141,13 +206,16 @@ export function buildDraw(rng: Rng, type: DrawType, street: Street): DrawSpot {
     if (type === 'flush' && drawOuts(hero, board, Category.Straight).outs.length !== 9) return null
 
     // Straight outs are the ones not of the flush suit (flush-suit cards make a flush anyway).
-    const straightRanks =
-      info.target === Category.Straight
-        ? [...new Set(result.outs.filter((c) => suitOf(c) !== flushSuit).map(rankOf))].sort(
-            (a, b) => b - a,
-          )
-        : []
+    const makes = (card: Card) => categoryOf(evaluate([...hero, ...board, card]))
+    const straightRanks = [
+      ...new Set(
+        result.outs
+          .filter((c) => suitOf(c) !== flushSuit && makes(c) === Category.Straight)
+          .map(rankOf),
+      ),
+    ].sort((a, b) => b - a)
+    const overRanks = type.includes('overcards') ? hero.map(rankOf).sort((a, b) => b - a) : []
 
-    return { type, hero, board, outs: result.outs, straightRanks, flushSuit }
+    return { type, hero, board, outs: result.outs, straightRanks, flushSuit, overRanks }
   })
 }

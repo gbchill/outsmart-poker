@@ -1,16 +1,28 @@
-import { describe, expect, it } from 'vitest'
-import { assertDistinct, parseCards } from '../engine/cards.ts'
-import { Category } from '../engine/evaluator.ts'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  RANK_NAMES_PLURAL,
+  SUIT_NAMES,
+  assertDistinct,
+  parseCards,
+  rankOf,
+  remainingDeck,
+  suitOf,
+  type Card,
+} from '../engine/cards.ts'
+import { Category, categoryOf, decidingRank, evaluate } from '../engine/evaluator.ts'
 import { drawOuts, trueOuts } from '../engine/outs.ts'
 import { requiredEquity } from '../engine/odds.ts'
 import { allowedKeys, isNumericCorrect, parseAnswer } from './answers.ts'
-import { aMoney, withMoneyArticle } from './text.ts'
+import { madeHandOuts } from './generators/outs.ts'
+import { aMoney, rankName, withMoneyArticle } from './text.ts'
 import { DRAWS, buildDraw, type DrawType } from './draws.ts'
 import {
   LESSON_LENGTH,
+  answerKey,
   buildLesson,
   exerciseFromId,
   makeExercise,
+  maxSameAnswer,
   skillStatuses,
 } from './lesson.ts'
 import { Rng } from '../engine/rng.ts'
@@ -66,9 +78,185 @@ describe('every generator, every tier', () => {
       expect(a).toEqual(b)
     }
   })
+
+  it('builds the same exercise whatever sort algorithm the browser uses', () => {
+    // Missed questions are rebuilt from their seed. If a generator drew random
+    // numbers inside a sort comparator, the result would depend on how many
+    // comparisons the engine's sort makes, and another browser could rebuild a
+    // different question. Swap in a different (stable) sort and compare.
+    function insertionSort<T>(this: T[], compare?: (a: T, b: T) => number): T[] {
+      const cmp =
+        compare ?? ((a: T, b: T) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0))
+      for (let i = 1; i < this.length; i++) {
+        const item = this[i]!
+        let j = i - 1
+        while (j >= 0 && cmp(this[j]!, item) > 0) {
+          this[j + 1] = this[j]!
+          j--
+        }
+        this[j + 1] = item
+      }
+      return this
+    }
+    const build = () =>
+      ALL_SKILLS.flatMap((skill) =>
+        [0, 1, 2, 3, 4].flatMap((tier) =>
+          [1, 2, 3].map((seed) => makeExercise(skill, seed * 31 + tier, tier)),
+        ),
+      )
+    const expected = build()
+    const sort = vi.spyOn(Array.prototype, 'sort').mockImplementation(insertionSort)
+    let rebuilt: Exercise[]
+    try {
+      rebuilt = build()
+    } finally {
+      sort.mockRestore()
+    }
+    rebuilt.forEach((ex, i) => expect(ex, ex.id).toEqual(expected[i]))
+  })
+})
+
+/** The number a learner types or the cards they tap. */
+const countAnswer = (ex: Exercise) =>
+  ex.kind === 'numeric' ? ex.answer : ex.kind === 'pick-cards' ? ex.answer.length : -1
+
+describe('lessons vary', () => {
+  it('never repeat one answer more often than the variety rule allows', () => {
+    for (const skill of ALL_SKILLS) {
+      const lessons = skill.id === 'call-fold-equity' ? 8 : 30
+      for (let tier = 0; tier <= 4; tier++) {
+        for (let seed = 1; seed <= lessons; seed++) {
+          const counts = new Map<string, { n: number; cap: number }>()
+          for (const ex of buildLesson(skill, tier, seed * 104_729 + tier)) {
+            const entry = counts.get(answerKey(ex)) ?? { n: 0, cap: 0 }
+            counts.set(answerKey(ex), {
+              n: entry.n + 1,
+              cap: Math.max(entry.cap, maxSameAnswer(ex)),
+            })
+          }
+          for (const [key, { n, cap }] of counts) {
+            expect(
+              n,
+              `${skill.id}, level ${tier + 1}, lesson ${seed}: "${key}"`,
+            ).toBeLessThanOrEqual(cap)
+          }
+        }
+      }
+    }
+  })
+
+  it('make call and fold equally likely in the call-or-fold lessons', () => {
+    for (const id of ['call-fold-draws', 'call-fold-equity']) {
+      const skill = findSkill(id)!.skill
+      const n = id === 'call-fold-equity' ? 150 : 400
+      let calls = 0
+      for (let seed = 1; seed <= n; seed++) {
+        const ex = makeExercise(skill, seed, seed % 5)
+        if (ex.kind !== 'choice') throw new Error('expected a decision')
+        if (ex.options[ex.answer] === 'Call') calls++
+      }
+      expect(calls / n, id).toBeGreaterThan(0.4)
+      expect(calls / n, id).toBeLessThan(0.6)
+    }
+  })
+
+  it('include semi-bluffs that lose money', () => {
+    const skill = findSkill('semi-bluff')!.skill
+    let money = 0
+    let losing = 0
+    for (let seed = 1; seed <= 300; seed++) {
+      const ex = makeExercise(skill, seed, seed % 5)
+      if (ex.kind !== 'numeric' || ex.unit !== '$') continue
+      money++
+      if (ex.answer < 0) {
+        losing++
+        expect(ex.solution.at(-1)!.text).toMatch(/^Negative/)
+      }
+    }
+    expect(losing / money).toBeGreaterThan(0.25)
+  })
+
+  it('start counting outs with flush draws, open-enders and gutshots', () => {
+    const skill = findSkill('count-outs')!.skill
+    const answers = new Set<number>()
+    for (let seed = 1; seed <= 60; seed++) answers.add(countAnswer(makeExercise(skill, seed, 0)))
+    expect([...answers].sort((a, b) => a - b)).toEqual([4, 8, 9])
+  })
 })
 
 describe('answers recomputed independently', () => {
+  it('made-hand outs match a card-by-card count', () => {
+    const skill = findSkill('made-hand-outs')!.skill
+    const counts = new Set<number>()
+    for (let seed = 1; seed <= 250; seed++) {
+      const ex = makeExercise(skill, seed, seed % 5)
+      const t = ex.table!
+      const all = [...t.hero!, ...t.board!]
+      const before = categoryOf(evaluate(all))
+      const pocketPair = rankOf(t.hero![0]!) === rankOf(t.hero![1]!)
+      const heroRanks = t.hero!.map(rankOf)
+      const counted = remainingDeck(all).filter((card) => {
+        const after = categoryOf(evaluate([...all, card]))
+        if (before === Category.Pair && pocketPair) return after === Category.Trips
+        // One pair: only cards of your own ranks; a board pair is everyone's.
+        if (before === Category.Pair) return heroRanks.includes(rankOf(card)) && after > before
+        return after >= Category.FullHouse
+      }).length
+      expect(countAnswer(ex)).toBe(counted)
+      counts.add(counted)
+    }
+    expect([...counts].sort((a, b) => a - b)).toEqual([2, 4, 5, 7, 10])
+  })
+
+  it('counting-cards answers match a recount of the table', () => {
+    const skill = findSkill('counting-cards')!.skill
+    const suitIndex = (word: string) => SUIT_NAMES.indexOf(word as (typeof SUIT_NAMES)[number])
+    const rankIndex = (word: string) => RANK_NAMES_PLURAL.findIndex((w) => w.toLowerCase() === word)
+    const matches = (word: string) => {
+      const s = suitIndex(word)
+      const r = rankIndex(word)
+      if (s < 0 && r < 0) throw new Error(`unknown group "${word}"`)
+      return (c: Card) => (s >= 0 ? suitOf(c) === s : rankOf(c) === r)
+    }
+    for (let seed = 1; seed <= 300; seed++) {
+      const ex = makeExercise(skill, seed, seed % 5) as NumericExercise
+      const unseen = remainingDeck(tableCards(ex))
+      const either = /\*\*(\w+) or (\w+)\*\*/.exec(ex.prompt)
+      const one = /\*\*(\w+)\*\* are still unseen/.exec(ex.prompt)
+      const expected = /haven’t you seen/.test(ex.prompt)
+        ? unseen.length
+        : either
+          ? unseen.filter((c) => matches(either[1]!)(c) || matches(either[2]!)(c)).length
+          : unseen.filter(matches(one![1]!)).length
+      expect(ex.answer, ex.prompt).toBe(expected)
+    }
+  })
+
+  it('showdown explanations name the rank that decides', () => {
+    const skill = findSkill('hand-rankings')!.skill
+    let checked = 0
+    for (let seed = 1; seed <= 200; seed++) {
+      const ex = makeExercise(skill, seed, 3)
+      if (ex.kind !== 'choice' || ex.answer === 2) continue
+      const t = ex.table!
+      const h = evaluate([...t.hero!, ...t.board!])
+      const v = evaluate([...(t.villain as Card[]), ...t.board!])
+      const d = decidingRank(h, v)!
+      const why = ex.solution.at(-1)!.text
+      expect(why).toContain(`${h > v ? 'your' : 'villain’s'} ${rankName(d.winner)}`)
+      expect(why).toContain(`${h > v ? 'villain’s' : 'your'} ${rankName(d.loser)}`)
+      checked++
+    }
+    expect(checked).toBeGreaterThan(150)
+  })
+
+  it('dirty outs cover sets, two pair and straight draws against a flush draw', () => {
+    const skill = findSkill('dirty-outs')!.skill
+    const answers = new Set<number>()
+    for (let seed = 1; seed <= 200; seed++) answers.add(countAnswer(makeExercise(skill, seed, 2)))
+    expect([...answers].sort((a, b) => a - b)).toEqual([3, 6, 7, 8])
+  })
+
   it('outs exercises match the engine', () => {
     const skill = findSkill('count-outs')!.skill
     for (let seed = 1; seed <= 200; seed++) {
@@ -182,6 +370,16 @@ describe('concept card examples are correct', () => {
       0.196,
       3,
     )
+    // Counting unseen cards: 10 hearts and 2 nines left.
+    const seen = c('Ah 9h Kh 9c 2d')
+    expect(remainingDeck(seen).filter((card) => suitOf(card) === 2)).toHaveLength(10)
+    expect(remainingDeck(seen).filter((card) => rankOf(card) === 7)).toHaveLength(2)
+    // Improving a made hand.
+    expect(madeHandOuts('one-pair', c('As Kd'), c('Ac 7h 2s'))).toHaveLength(5)
+    expect(madeHandOuts('set', c('7s 7d'), c('Kc 7h 2d'))).toHaveLength(7)
+    // A flush draw with two overcards, and a straight draw against a flush draw.
+    expect(drawOuts(c('Ah Kh'), c('7h 4h 2c'), Category.Pair).outs).toHaveLength(15)
+    expect(trueOuts(c('Jd Ts'), c('Ah Kh'), c('Kc 9h 8h')).winning).toHaveLength(6)
   })
 })
 

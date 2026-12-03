@@ -4,13 +4,19 @@ import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Button } from '../../components/Button.tsx'
 import { ChipNode, MasteryChips } from '../../components/Chips.tsx'
-import { ProgressRing } from '../../components/Progress.tsx'
+import { ProgressRing, SegmentedProgress } from '../../components/Progress.tsx'
 import { LESSON_LENGTH, skillStatuses, type NodeStatus } from '../../curriculum/lesson.ts'
 import type { Skill, Unit } from '../../curriculum/types.ts'
 import { ALL_SKILLS, UNITS } from '../../curriculum/units.ts'
 import { cn } from '../../lib/cn.ts'
 import { useToday } from '../../lib/useToday.ts'
-import { addDays, dueReviews, isActiveDay, xpToday } from '../../state/progress-logic.ts'
+import {
+  addDays,
+  dueReviews,
+  isActiveDay,
+  levelProgress,
+  xpToday,
+} from '../../state/progress-logic.ts'
 import { useProgress, useStreak } from '../../state/progress.ts'
 import { usePruneUnplayableReviews } from '../practice/review.ts'
 
@@ -164,6 +170,7 @@ function SkillNode({
 }) {
   const [open, setOpen] = useState(false)
   const level = useProgress((s) => s.skills[skill.id]?.level ?? 0)
+  const progress = levelProgress(useProgress((s) => s.skills[skill.id]))
   const navigate = useNavigate()
   const index = ALL_SKILLS.findIndex((s) => s.id === skill.id)
   const previous = index > 0 ? ALL_SKILLS[index - 1] : undefined
@@ -211,13 +218,24 @@ function SkillNode({
                   <MasteryChips level={level} size={14} />
                   <span className="num">{LESSON_LENGTH} questions · ~3 min</span>
                 </div>
+                {progress && level > 0 ? (
+                  <div className="mt-3 flex items-center justify-between gap-3 text-[13px] text-ink-2">
+                    <span className="num whitespace-nowrap">
+                      {progress.done} of {progress.needed} lessons to level {progress.level + 1}
+                    </span>
+                    <div className="w-12 shrink-0">
+                      <SegmentedProgress
+                        total={progress.needed}
+                        done={progress.done}
+                        thin
+                        label={`Lessons toward level ${progress.level + 1}`}
+                      />
+                    </div>
+                  </div>
+                ) : null}
                 <div className="mt-4 flex flex-col gap-2">
                   <Button block onClick={() => navigate(`/lesson/${skill.id}`)}>
-                    {level === 0
-                      ? 'Start lesson'
-                      : level >= 5
-                        ? 'Practice'
-                        : `Practice for level ${level + 1}`}
+                    {level === 0 ? 'Start lesson' : level >= 5 ? 'Practice' : 'Next lesson'}
                   </Button>
                   {level > 0 ? (
                     <Button

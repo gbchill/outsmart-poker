@@ -266,7 +266,8 @@ function NumericInput({
         />
         <span className="num shrink-0 text-[20px] text-ink-3">{suffix}</span>
       </label>
-      {touch ? <NumberPad onKey={onKey} allow={allow as PadKey[]} /> : null}
+      {/* Once answered, the pad has nothing to do: its space goes to the explanation. */}
+      {touch && !locked ? <NumberPad onKey={onKey} allow={allow as PadKey[]} /> : null}
     </div>
   )
 }
@@ -283,12 +284,19 @@ export function SolutionPanel({
   grid?: GridVisual
 }) {
   const reduce = useReducedMotion()
+  const ref = useRef<HTMLElement>(null)
+  // The panel opens below the table and the inputs, often under the fold on a
+  // phone: bring it into view, clear of the sticky header and feedback bar.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
+  }, [reduce])
   return (
     <motion.section
+      ref={ref}
       aria-label="Worked solution"
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-lg border border-line bg-surface p-5"
+      className="scroll-mt-20 scroll-mb-[calc(11rem+env(safe-area-inset-bottom))] rounded-lg border border-line bg-surface p-5 sm:scroll-mb-32"
     >
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">

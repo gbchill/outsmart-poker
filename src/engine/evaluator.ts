@@ -175,30 +175,75 @@ export function tiebreakRanks(value: number): number[] {
   return [16, 12, 8, 4, 0].map((shift) => (value >> shift) & 15)
 }
 
-/** "Two pair, Kings and Sevens", "Flush, Ace high", "Straight, Five high"… */
+const rankWord = (rank: number) => RANK_NAMES[rank]!.toLowerCase()
+const ranksWord = (rank: number) => RANK_NAMES_PLURAL[rank]!.toLowerCase()
+
+/** "Two pair, kings and sevens", "Flush, ace high", "Straight, five high"… */
 export function describeHand(value: number): string {
   const category = categoryOf(value)
   const [a, b] = tiebreakRanks(value) as [number, number]
   switch (category) {
     case Category.StraightFlush:
-      return a === 12 ? 'Royal flush' : `Straight flush, ${RANK_NAMES[a]} high`
+      return a === 12 ? 'Royal flush' : `Straight flush, ${rankWord(a)} high`
     case Category.Quads:
-      return `Four of a kind, ${RANK_NAMES_PLURAL[a]}`
+      return `Four of a kind, ${ranksWord(a)}`
     case Category.FullHouse:
-      return `Full house, ${RANK_NAMES_PLURAL[a]} full of ${RANK_NAMES_PLURAL[b]}`
+      return `Full house, ${ranksWord(a)} full of ${ranksWord(b)}`
     case Category.Flush:
-      return `Flush, ${RANK_NAMES[a]} high`
+      return `Flush, ${rankWord(a)} high`
     case Category.Straight:
-      return `Straight, ${RANK_NAMES[a]} high`
+      return `Straight, ${rankWord(a)} high`
     case Category.Trips:
-      return `Three of a kind, ${RANK_NAMES_PLURAL[a]}`
+      return `Three of a kind, ${ranksWord(a)}`
     case Category.TwoPair:
-      return `Two pair, ${RANK_NAMES_PLURAL[a]} and ${RANK_NAMES_PLURAL[b]}`
+      return `Two pair, ${ranksWord(a)} and ${ranksWord(b)}`
     case Category.Pair:
-      return `Pair of ${RANK_NAMES_PLURAL[a]}`
+      return `Pair of ${ranksWord(a)}`
     default:
-      return `High card, ${RANK_NAMES[a]}`
+      return `High card, ${rankWord(a)}`
   }
+}
+
+/** How many of a category's five cards each tie-break rank stands for, in order. */
+const TIEBREAK_SHAPE: Readonly<Record<Category, readonly number[]>> = {
+  0: [1, 1, 1, 1, 1],
+  1: [2, 1, 1, 1],
+  2: [2, 2, 1],
+  3: [3, 1, 1],
+  4: [5],
+  5: [1, 1, 1, 1, 1],
+  6: [3, 2],
+  7: [4, 1],
+  8: [5],
+}
+
+export interface Decider {
+  /** Which tie-break rank differs first (0 = the hand's own main rank). */
+  index: number
+  /** Position of that card in the best five, 1–5. */
+  position: number
+  winner: number
+  loser: number
+}
+
+/**
+ * For two hands of the same category, the first rank that tells them apart,
+ * or null when they are an exact tie or of different categories.
+ */
+export function decidingRank(a: number, b: number): Decider | null {
+  if (a === b || categoryOf(a) !== categoryOf(b)) return null
+  const shape = TIEBREAK_SHAPE[categoryOf(a)]
+  const ra = tiebreakRanks(a)
+  const rb = tiebreakRanks(b)
+  let position = 1
+  for (let i = 0; i < shape.length; i++) {
+    if (ra[i] !== rb[i]) {
+      const [winner, loser] = a > b ? [ra[i]!, rb[i]!] : [rb[i]!, ra[i]!]
+      return { index: i, position, winner, loser }
+    }
+    position += shape[i]!
+  }
+  return null
 }
 
 /** The five cards that make the best hand (for highlighting in the UI). */

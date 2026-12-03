@@ -8,6 +8,7 @@ import {
   FIVE_CARD_HANDS,
   bestFive,
   categoryOf,
+  decidingRank,
   describeHand,
   evaluate,
   partialCategory,
@@ -94,13 +95,13 @@ describe('evaluate: ordering', () => {
 
   it('picks the best five from seven cards', () => {
     // Two trips → full house, trips over the higher pair
-    expect(describeHand(ev('Ks Kd Kh 7c 7s 7d 2h'))).toBe('Full house, Kings full of Sevens')
+    expect(describeHand(ev('Ks Kd Kh 7c 7s 7d 2h'))).toBe('Full house, kings full of sevens')
     // Three pairs → best two pairs and the best remaining card as kicker
     expect(ev('As Ad Ks Kd Qs Qd 2c')).toBe(ev('As Ad Ks Kd Qh'))
     // Six-card straight uses the top five
-    expect(describeHand(ev('2s 3d 4h 5c 6s 7d Kh'))).toBe('Straight, Seven high')
+    expect(describeHand(ev('2s 3d 4h 5c 6s 7d Kh'))).toBe('Straight, seven high')
     // Flush with six suited cards keeps the top five
-    expect(describeHand(ev('2h 5h 8h Th Qh Ah Kd'))).toBe('Flush, Ace high')
+    expect(describeHand(ev('2h 5h 8h Th Qh Ah Kd'))).toBe('Flush, ace high')
     expect(describeHand(ev('Th Jh Qh Kh Ah 2c 3d'))).toBe('Royal flush')
   })
 })
@@ -129,11 +130,34 @@ describe('evaluate: cross-check against a reference implementation', () => {
 
 describe('helpers', () => {
   it('describes hands in plain English', () => {
-    expect(describeHand(ev('Ks Kd 7h 7c 2s'))).toBe('Two pair, Kings and Sevens')
-    expect(describeHand(ev('Qs Qd 9h 7c 2s'))).toBe('Pair of Queens')
-    expect(describeHand(ev('As Jd 9h 7c 2s'))).toBe('High card, Ace')
-    expect(describeHand(ev('As 2d 3h 4c 5s'))).toBe('Straight, Five high')
-    expect(describeHand(ev('9s 9d 9h 9c 2s'))).toBe('Four of a kind, Nines')
+    expect(describeHand(ev('Ks Kd 7h 7c 2s'))).toBe('Two pair, kings and sevens')
+    expect(describeHand(ev('Qs Qd 9h 7c 2s'))).toBe('Pair of queens')
+    expect(describeHand(ev('As Jd 9h 7c 2s'))).toBe('High card, ace')
+    expect(describeHand(ev('As 2d 3h 4c 5s'))).toBe('Straight, five high')
+    expect(describeHand(ev('9s 9d 9h 9c 2s'))).toBe('Four of a kind, nines')
+  })
+
+  it('names the first rank that separates two hands of the same kind', () => {
+    // Same pair, the first kicker decides: the third card of the five.
+    expect(decidingRank(ev('As Ad Kh 7c 2s'), ev('Ac Ah Qh Jc Ts'))).toEqual({
+      index: 1,
+      position: 3,
+      winner: 11,
+      loser: 10,
+    })
+    // Two pair: same pairs, the fifth card decides.
+    expect(decidingRank(ev('Kh Kc 7s 7d Qs'), ev('Ks Kd 7h 7c As'))).toMatchObject({
+      position: 5,
+      winner: 12,
+      loser: 10,
+    })
+    // Different pairs: the pair itself decides.
+    expect(decidingRank(ev('Qs Qd 9h 7c 2s'), ev('Js Jd Ah Kc Qs'))).toMatchObject({
+      index: 0,
+      position: 1,
+    })
+    expect(decidingRank(ev('As Ad Kh 7c 2s'), ev('Ac Ah Kc 7d 2h'))).toBeNull()
+    expect(decidingRank(ev('As Ad Kh 7c 2s'), ev('2s 2d 2h 7c 4s'))).toBeNull()
   })
 
   it('finds the five cards that play', () => {

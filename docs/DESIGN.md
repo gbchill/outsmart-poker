@@ -139,6 +139,32 @@ reopened.
   [Fly Delta](https://mobbin.com/screens/06500164-1bf6-40cc-95d3-6ec12476899f),
   [Asana](https://mobbin.com/screens/76f8900b-c09a-41b3-92a0-b6446a14c2b6).
 
+### Level progress (2026-12-03)
+
+- Picked: keep the pace (a level takes 1, 2, 2, 3 then 3 passed lessons) and show where a
+  skill stands between levels. The results screen has a "Toward level 2 · 1 of 2
+  lessons" card with a segmented bar and the line "Pass one more lesson to reach level
+  2"; a level-up card names what the next level needs; the course-map popover shows
+  "1 of 2 lessons to level 2" and its button says "Next lesson".
+- Why: the owner finished a lesson, saw "Level 1 of 5" stay put, and nothing said why.
+- Rejected: one passed lesson per level (five lessons to master a skill). The owner chose
+  to keep the repetition at each difficulty.
+- References:
+  [Duolingo path, "Lesson 4 of 6"](https://mobbin.com/screens/3ecf07e8-cea8-4414-b5d9-05cd21033429),
+  [Circle, "Completed 0 of 4 lessons"](https://mobbin.com/screens/afde5712-b2c0-4fc1-be7b-4ac42446d642),
+  [Mimo lesson complete](https://mobbin.com/screens/b5772854-5c51-4fca-b828-0df669bfa4d4).
+
+### Worked explanation (2026-12-03)
+
+- Rule: once a question is answered, the inputs that can no longer be used (the number
+  pad) leave the screen, and the "How it works" panel scrolls itself into view, clear of
+  the sticky header and the feedback bar. It used to open below the pad, off the bottom
+  of a phone, so "Why?" looked like it did nothing.
+- References:
+  [Nibble](https://mobbin.com/screens/ca0ac0ab-8387-4956-9e29-549ab1ebe54d),
+  [Microsoft Copilot](https://mobbin.com/screens/ad4cfea5-9bb7-434f-b520-c27647970001),
+  [Crypto.com](https://mobbin.com/screens/24a5e389-93b5-43a7-8f39-b149f3448746).
+
 ## Research references (Mobbin)
 
 The patterns were researched on Mobbin and saved in the collection

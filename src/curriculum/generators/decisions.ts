@@ -1,6 +1,7 @@
 import { describeHand, evaluate } from '../../engine/evaluator.ts'
 import { equityExact, type Hand } from '../../engine/equity.ts'
 import { hitProbability, requiredEquity } from '../../engine/odds.ts'
+import type { Rng } from '../../engine/rng.ts'
 import { Dealer, retry } from '../dealer.ts'
 import { DRAWS, buildDraw, type DrawType } from '../draws.ts'
 import { aMoney, money, pct, plural, streetName, withArticle } from '../text.ts'
@@ -9,8 +10,29 @@ import { potAndBet } from './potOdds.ts'
 
 const MARGIN = 0.03
 
+/**
+ * Bets from a fifth of the pot to pot-sized (bigger from the third lesson),
+ * so a draw meets small bets it can call as well as big ones it can't.
+ */
+function drawPrice(rng: Rng, tier: number): { pot: number; bet: number } {
+  const pot = tier <= 1 ? rng.pick([60, 80, 100, 120, 150, 200, 240, 300]) : rng.int(4, 60) * 5
+  const f = rng.pick([
+    1 / 5,
+    1 / 4,
+    1 / 3,
+    1 / 2,
+    2 / 3,
+    3 / 4,
+    1,
+    ...(tier >= 2 ? [1.25, 1.5] : []),
+  ])
+  return { pot, bet: Math.max(5, Math.round((pot * f) / 5) * 5) }
+}
+
 /** Unit 5 · Call or fold with a draw: equity from outs vs the price. */
 export const callFoldDraw: Generator = (rng, tier) => {
+  // Decide the right answer first, so calling and folding come up equally often.
+  const wantCall = rng.bool(0.5)
   const pool: DrawType[] =
     tier <= 1 ? ['flush', 'oesd'] : ['flush', 'oesd', 'gutshot', 'flush-oesd', 'double-gutshot']
   const result = retry(rng, (r) => {
@@ -19,11 +41,11 @@ export const callFoldDraw: Generator = (rng, tier) => {
     const spot = buildDraw(r, type, street)
     const allIn = street === 'flop' && r.bool(0.5)
     const cards: 1 | 2 = allIn ? 2 : 1
-    const { pot, bet } = potAndBet(r, Math.max(tier, 1))
+    const { pot, bet } = drawPrice(r, tier)
     const unseen = street === 'flop' ? 47 : 46
     const eq = hitProbability(spot.outs.length, unseen, cards)
     const req = requiredEquity(pot, bet)
-    if (Math.abs(eq - req) < MARGIN) return null
+    if (Math.abs(eq - req) < MARGIN || eq > req !== wantCall) return null
     return { spot, type, allIn, cards, pot, bet, unseen, eq, req }
   })
   const { spot, type, allIn, cards, pot, bet, unseen, eq, req } = result
@@ -69,6 +91,7 @@ export const callFoldDraw: Generator = (rng, tier) => {
 
 /** Unit 5 · Call or fold against a shown hand, with exact equity. */
 export const callFoldEquity: Generator = (rng, tier) => {
+  const wantCall = rng.bool(0.5)
   const result = retry(rng, (r) => {
     const d = new Dealer(r)
     const hero = [d.random(), d.random()] as unknown as Hand
@@ -77,10 +100,14 @@ export const callFoldEquity: Generator = (rng, tier) => {
     const board = Array.from({ length: boardSize }, () => d.random())
     const eq = equityExact([hero, villain], board).players[0]!.equity
     if (eq < 0.08 || eq > 0.62) return null
-    const { pot, bet } = potAndBet(r, Math.max(tier, 2))
-    const req = requiredEquity(pot, bet)
-    if (Math.abs(eq - req) < MARGIN) return null
-    return { hero: [...hero], villain: [...villain], board, eq, pot, bet, req }
+    // The equity is the slow part: try a few prices before dealing again.
+    for (let k = 0; k < 6; k++) {
+      const { pot, bet } = potAndBet(r, Math.max(tier, 2))
+      const req = requiredEquity(pot, bet)
+      if (Math.abs(eq - req) < MARGIN || eq > req !== wantCall) continue
+      return { hero: [...hero], villain: [...villain], board, eq, pot, bet, req }
+    }
+    return null
   })
   const { hero, villain, board, eq, pot, bet, req } = result
   const call = eq > req

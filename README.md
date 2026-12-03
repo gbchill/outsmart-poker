@@ -18,7 +18,7 @@ installs as an app.
 
 ## What's inside
 
-- **A course of 10 units and 30 skills**, from hand rankings and counting outs to pot odds,
+- **A course of 10 units and 31 skills**, from hand rankings and counting outs to pot odds,
   EV, combinatorics, bet sizing, 6-max opening ranges and heads-up push/fold. Each lesson
   is eight questions dealt fresh from a seed, with a step-by-step solution for every one.
 - **Practice that adapts.** Questions you miss come back on a spaced schedule (1, 3, 7, 14,
@@ -94,6 +94,7 @@ npm run dev
 | `npm run lint` / `npm run typecheck` / `npm run format` | oxlint, TypeScript, Prettier                                                           |
 | `npm run verify:7card`                                  | Check the evaluator on all 133,784,560 seven-card hands (a few minutes)                |
 | `npm run verify:pushfold`                               | Check the push/fold charts against an exact equity table (6 to 9 minutes)              |
+| `npm run audit:lessons`                                 | For every skill and level: how many different answers come up, and the Call/Fold split |
 | `npm run build:matrix` / `npm run build:pushfold`       | Rebuild the preflop equity table (about 2.5 minutes) and re-solve the push/fold charts |
 | `npm run og` / `npm run media`                          | Re-render the share image and the README screenshots                                   |
 

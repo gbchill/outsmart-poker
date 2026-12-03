@@ -108,6 +108,22 @@ export const emptySkill = (): SkillProgress => ({
   correct: 0,
 })
 
+export interface LevelProgress {
+  /** The skill's level now, 0–4. */
+  level: number
+  /** Passed lessons counted toward the next level. */
+  done: number
+  /** Passed lessons the next level needs. */
+  needed: number
+}
+
+/** How far a skill is toward its next level, or null once it's mastered. */
+export function levelProgress(skill: SkillProgress | undefined): LevelProgress | null {
+  const s = skill ?? emptySkill()
+  if (s.level >= MAX_LEVEL) return null
+  return { level: s.level, done: s.lessonsAtLevel, needed: LESSONS_PER_LEVEL[s.level]! }
+}
+
 export interface LessonOutcome {
   skillId: string
   xp: number

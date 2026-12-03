@@ -13,7 +13,7 @@ import { readingTheGrid, rfiBySeat } from './generators/preflop.ts'
 import { bbCallGen, chartGrid, sbPushGen, whyPushFold } from './generators/pushfold.ts'
 import { countingCards, handRankings, percentages } from './generators/foundations.ts'
 import { exactOdds, oddsConversion, ruleOf2And4Gen } from './generators/odds.ts'
-import { comboDraws, countOuts, dirtyOuts } from './generators/outs.ts'
+import { comboDraws, countOuts, dirtyOuts, madeHandOutsGen } from './generators/outs.ts'
 import { betSizeShortcuts, potOddsRatioGen, requiredEquityGen } from './generators/potOdds.ts'
 import type { Skill, Unit } from './types.ts'
 import { pct } from './text.ts'
@@ -65,6 +65,16 @@ export const UNITS: Unit[] = [
             ],
             formula: 'Flop: 52 − 5 = 47     Turn: 52 − 6 = 46',
           },
+          {
+            title: 'Thirteen of a suit, four of a rank',
+            body: [
+              'A deck has four suits of 13 cards, and four cards of each rank, one in each suit.',
+              'To count what’s left of a suit or a rank, start from 13 or 4 and subtract the ones you can see. The next unit counts outs this way.',
+            ],
+            table: { hero: c('Ah 9h'), board: c('Kh 9c 2d') },
+            highlight: c('Ah 9h Kh 9c'),
+            formula: 'Hearts: 13 − 3 = 10     Nines: 4 − 2 = 2',
+          },
         ],
       },
       {
@@ -115,6 +125,35 @@ export const UNITS: Unit[] = [
         ],
       },
       {
+        id: 'made-hand-outs',
+        title: 'Improving a made hand',
+        summary: 'Pairs to sets, two pair to a full house.',
+        generate: madeHandOutsGen,
+        concept: [
+          {
+            title: 'Made hands have outs too',
+            body: [
+              'Draws aren’t the only hands that improve. With one pair, a card that pairs your other card gives you two pair, and another card of your pair gives you three of a kind.',
+              'A card that only pairs the board doesn’t count: every player shares that pair.',
+            ],
+            table: { hero: c('As Kd'), board: c('Ac 7h 2s') },
+            highlight: c('As Ac'),
+            formula: '3 kings + 2 aces = 5 outs',
+          },
+          {
+            title: 'Pairs, two pair and sets',
+            body: [
+              'A pocket pair that misses the flop has 2 outs to three of a kind. Made with a pocket pair, three of a kind is called a set.',
+              'Two pair has 4 outs to a full house. A set has 7 on the flop: the last card of its rank for four of a kind, and three of each other board card for a full house.',
+            ],
+            table: { hero: c('7s 7d'), board: c('Kc 7h 2d') },
+            highlight: c('7s 7d 7h'),
+            formula:
+              'Pocket pair → set: 2\nTwo pair → full house: 4\nSet → full house or better: 7',
+          },
+        ],
+      },
+      {
         id: 'combo-draws',
         title: 'Combo draws',
         summary: 'Add the draws together without counting a card twice.',
@@ -128,6 +167,15 @@ export const UNITS: Unit[] = [
             ],
             table: { hero: c('Jh Th'), board: c('9h 8h 2c') },
             formula: '9 + 8 − 2 = 15 outs',
+          },
+          {
+            title: 'Overcards add up too',
+            body: [
+              'Two cards above the board add 6 outs: three of each pairs you higher than the board.',
+              'With the ace and king of hearts, none of the aces and kings left is a heart, so nothing is counted twice.',
+            ],
+            table: { hero: c('Ah Kh'), board: c('7h 4h 2c') },
+            formula: '9 + 6 = 15 outs',
           },
         ],
       },
@@ -146,6 +194,15 @@ export const UNITS: Unit[] = [
             table: { hero: c('Ah Kh'), villain: c('7s 7d'), board: c('7h 2h 9c') },
             highlight: c('7h 7s 7d'),
             formula: '9 hearts − 1 dirty = 8 real outs',
+          },
+          {
+            title: 'Your straight, their flush',
+            body: [
+              'A queen or a 7 makes your straight. But villain has a pair of kings and two hearts, so the Q♥ and 7♥ give them a flush, and a flush beats a straight.',
+            ],
+            table: { hero: c('Jd Ts'), villain: c('Ah Kh'), board: c('Kc 9h 8h') },
+            highlight: c('Ah Kh 9h 8h'),
+            formula: '8 − 2 hearts = 6 real outs',
           },
         ],
       },

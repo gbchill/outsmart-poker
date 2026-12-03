@@ -20,7 +20,7 @@ import {
   firstSeatOpening,
   type Seat,
 } from '../data/rfi-ranges.ts'
-import { cardsText, pct, rankText } from '../text.ts'
+import { cardsText, pct, plural, rankText } from '../text.ts'
 import type { Generator, GridVisual, SolutionStep } from '../types.ts'
 
 const cellsOf = (range: ReadonlySet<HandClass>): GridVisual['cells'] =>
@@ -129,7 +129,7 @@ export const readingTheGrid: Generator = (rng, tier) => {
           math: n === 6 ? 'C(4, 2) = 6' : n === 4 ? '4 suits = 4' : '4 × 4 − 4 = 12',
         },
       ],
-      answerLabel: `${n} combos`,
+      answerLabel: plural(n, 'combo'),
     }
   }
 
@@ -193,7 +193,7 @@ export const readingTheGrid: Generator = (rng, tier) => {
       },
       { text: `That's ${pct(total / 1326)} of all starting hands.` },
     ],
-    answerLabel: `${total} combos`,
+    answerLabel: plural(total, 'combo'),
   }
 }
 

@@ -295,14 +295,23 @@ export const impliedOddsGen: Generator = (rng, tier) => {
 /** Unit 6 · Semi-bluff: fold equity plus the draw's equity when called. */
 export const semiBluffGen: Generator = (rng, tier) => {
   const breakEven = tier >= 3 && rng.bool(0.5)
+  // Not every semi-bluff makes money: about a third of the EV questions lose,
+  // when villain folds too rarely for the draw to make up the difference.
+  const wantProfit = rng.bool(0.65)
   const spot = retry(rng, (r) => {
     const street = breakEven || r.bool(0.5) ? 'turn' : 'flop'
     const draw = buildDraw(r, r.pick(drawPool(tier)), street)
     const cards: 1 | 2 = street === 'flop' ? 2 : 1
     const eq = hitProbability(draw.outs.length, street === 'flop' ? 47 : 46, cards)
     const { pot, bet } = potAndBet(r, Math.max(tier, 1))
-    const fold = breakEven ? semiBluffBreakEvenFold(pot, bet, eq) : 0
-    if (breakEven && (fold < 0.05 || fold > 0.6)) return null
+    if (breakEven) {
+      const fold = semiBluffBreakEvenFold(pot, bet, eq)
+      if (fold < 0.05 || fold > 0.6) return null
+      return { draw, street, cards, eq, pot, bet, fold }
+    }
+    const fold = tier <= 1 ? r.pick([0.15, 0.2, 0.3, 0.4, 0.5, 0.6]) : r.int(10, 65) / 100
+    const ev = evSemiBluff(pot, bet, fold, eq)
+    if (ev > 0 !== wantProfit || Math.abs(ev) < 1) return null
     return { draw, street, cards, eq, pot, bet, fold }
   })
   const { draw, cards, eq, pot, bet } = spot
@@ -348,7 +357,7 @@ export const semiBluffGen: Generator = (rng, tier) => {
     }
   }
 
-  const f = tier <= 1 ? rng.pick([0.3, 0.4, 0.5, 0.6]) : rng.int(20, 65) / 100
+  const f = spot.fold
   const ev = evSemiBluff(pot, bet, f, eq)
   return {
     kind: 'numeric',
@@ -368,6 +377,12 @@ export const semiBluffGen: Generator = (rng, tier) => {
       {
         text: `Weight the called case by how often it happens (${pct(1 - f)}) and add.`,
         math: `${cash(f * pot)} + ${pct(1 - f)} × ${signedCash(whenCalled)} = ${signedCash(ev)}`,
+      },
+      {
+        text:
+          ev >= 0
+            ? 'Positive: the semi-bluff makes money on average.'
+            : 'Negative: villain doesn’t fold often enough for your draw to make up the difference.',
       },
     ],
     answerLabel: signedCash(ev),

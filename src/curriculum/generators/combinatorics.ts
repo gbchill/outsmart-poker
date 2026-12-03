@@ -22,6 +22,7 @@ import {
   numberWord,
   oneInText,
   pct,
+  plural,
   rankName,
   rankPlural,
   rankText,
@@ -188,7 +189,7 @@ export const combosGen: Generator = (rng, tier) => {
             ? [{ text: 'Pairs are never suited, so there’s no suited/offsuit split.' }]
             : []),
       ],
-      answerLabel: `${baseCombos(h.kind)} combos`,
+      answerLabel: plural(baseCombos(h.kind), 'combo'),
       combos: comboVisual(h, []),
     }
   }
@@ -225,7 +226,7 @@ export const combosGen: Generator = (rng, tier) => {
     unit: 'combos',
     hint: 'Start from the full count, then remove every combo that uses a card on the board.',
     solution: [baseStep(h), removalStep(h, board, 'on the board')],
-    answerLabel: `${live} combos`,
+    answerLabel: plural(live, 'combo'),
     highlight: board.filter((c) => rankOf(c) === h.high || rankOf(c) === h.low),
     combos: comboVisual(h, board),
   }
@@ -286,19 +287,25 @@ export const blockersGen: Generator = (rng, tier) => {
           math: `${counts.join(' + ')} = ${total} combos (${range.reduce((a, s) => a + baseCombos(s.kind), 0)} without your cards)`,
         },
       ],
-      answerLabel: `${total} combos`,
+      answerLabel: plural(total, 'combo'),
       highlight: hero.filter((c) => range.some((s) => rankOf(c) === s.high || rankOf(c) === s.low)),
     }
   }
 
   const spot = retry(rng, (r) => {
     const d = new Dealer(r)
-    const target: HandSpec = r.bool(0.75)
+    const target: HandSpec = r.bool(0.5)
       ? r.pick(PREMIUM)
-      : randomSpec(r, ['pair', 'any', 'suited'])
-    // Hero usually holds one of the target's ranks.
-    const heroFirst = r.bool(0.85) ? d.ofRank(r.pick([target.high, target.low])) : d.random()
-    const hero = [heroFirst, d.random()]
+      : randomSpec(r, ['pair', 'any', 'suited', 'offsuit'])
+    // Usually one blocker; sometimes two (both your cards touch the hand), sometimes none.
+    const blockers = r.pick([0, 1, 1, 2])
+    const touches = (c: number) => rankOf(c) === target.high || rankOf(c) === target.low
+    const hero =
+      blockers === 2
+        ? [d.ofRank(target.high), d.ofRank(target.low)]
+        : blockers === 1
+          ? [d.ofRank(r.pick([target.high, target.low])), d.random((c) => !touches(c))]
+          : [d.random((c) => !touches(c)), d.random((c) => !touches(c))]
     const board = tier >= 2 && r.bool(0.5) ? [d.random(), d.random(), d.random()] : []
     const dead = [...hero, ...board]
     if (liveCombos(target, dead) === 0) return null
@@ -328,7 +335,7 @@ export const blockersGen: Generator = (rng, tier) => {
             : 'Your cards don’t block any of them.',
       },
     ],
-    answerLabel: `${live} combos`,
+    answerLabel: plural(live, 'combo'),
     highlight: dead.filter((c) => rankOf(c) === target.high || rankOf(c) === target.low),
     combos: comboVisual(target, dead),
   }

@@ -5,7 +5,7 @@ import {
   valueToBluffRatio,
 } from '../../engine/ev.ts'
 import type { Rng } from '../../engine/rng.ts'
-import { cash, money, pct, ratio } from '../text.ts'
+import { cash, money, pct, plural, ratio } from '../text.ts'
 import type { ExerciseDraft, Generator, SolutionStep, TableSpec } from '../types.ts'
 import { SIZES, potAndBet } from './potOdds.ts'
 
@@ -127,7 +127,7 @@ export const mdfGen: Generator = (rng, tier) => {
         ...baseSteps,
         { text: 'Apply it to your range.', math: `${pct(mdf)} × ${range} ≈ ${keep} combos` },
       ],
-      answerLabel: `${keep} combos`,
+      answerLabel: plural(keep, 'combo'),
     }
   }
   return {
